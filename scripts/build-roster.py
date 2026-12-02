@@ -66,7 +66,7 @@ COUNTRY_FLAGS = {
     "finland": "🇫🇮", "iceland": "🇮🇸", "poland": "🇵🇱", "czech republic": "🇨🇿",
     "slovak republic": "🇸🇰", "hungary": "🇭🇺", "romania": "🇷🇴", "bulgaria": "🇧🇬",
     "greece": "🇬🇷", "croatia": "🇭🇷", "slovenia": "🇸🇮", "ukraine": "🇺🇦",
-    "european russia": "🇷🇺", "asiatic russia": "🇷🇺", "estonia": "🇪🇪",
+    "european russia": "🇷🇺", "asiatic russia": "🇷🇺", "estonia": "🇪🇪", "georgia": "🇬🇪",
     "latvia": "🇱🇻", "lithuania": "🇱🇹", "japan": "🇯🇵", "republic of korea": "🇰🇷",
     "south korea": "🇰🇷", "china": "🇨🇳", "taiwan": "🇹🇼", "hong kong": "🇭🇰",
     "philippines": "🇵🇭", "indonesia": "🇮🇩", "thailand": "🇹🇭", "vietnam": "🇻🇳",
@@ -109,7 +109,7 @@ def html_escape(text: str) -> str:
     )
 
 
-def qth_location(qth: str) -> tuple[str | None, str | None]:
+def qth_location(qth: str, callsign: str) -> tuple[str | None, str | None]:
     """Reviewed QTH -> (subdivision code, country).
 
     US states give ("UT", "United States"). Canadian provinces are reviewed
@@ -120,12 +120,16 @@ def qth_location(qth: str) -> tuple[str | None, str | None]:
     text = qth.strip()
     if not text:
         return None, None
-    code = STATE_CODES_BY_NAME.get(text.lower())
+    name = text.lower()
+    # The ITU assigns the 4L callsign series to Georgia.
+    if name == "republic of georgia" or (name == "georgia" and callsign.upper().startswith("4L")):
+        return None, "Georgia"
+    code = STATE_CODES_BY_NAME.get(name)
     if code is None and text.upper() in US_MAP_STATES:
         code = text.upper()
     if code:
         return code, "United States"
-    province = PROVINCE_CODES_BY_NAME.get(text.lower())
+    province = PROVINCE_CODES_BY_NAME.get(name)
     if province:
         return province, "Canada"
     return None, text
@@ -773,7 +777,7 @@ def build(output_dir: Path, *, roster_json: Path | None = None,
     layout = roster_layout()
     envelope, members = parse_roster_json(read_roster_json(roster_json))
     for member in members:
-        member["state"], member["country"] = qth_location(member["qth"])
+        member["state"], member["country"] = qth_location(member["qth"], member["callsign"])
     canonicalize_countries(members)
     photos = annotate_public_assets(members, asset_dir, source_url=asset_origin, repo_root=REPO_ROOT,
                                     include_thumbnails=layout == "list")

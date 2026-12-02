@@ -64,6 +64,36 @@ test('live V2 fetch reads the published roster and keeps every title', async () 
   assert.equal(elements.get('#rosterCount').textContent, '2 members · 2 OG titles');
 });
 
+test('state codes and full names both keep the badge chooser display and search', () => {
+  for (const qth of ['NY', 'New York']) {
+    const {context, run, json, elements} = harness();
+    context.input.members[1].qth = qth;
+    run('ROSTER = parseRoster(input); drawList()');
+    const [canadian, american] = elements.get('#results').children;
+    assert.match(canadian.children[1].children[1].textContent, /Alberta$/);
+    assert.match(american.children[1].children[1].textContent, /New York$/);
+    assert.equal(american.children[2].textContent, 'NY');
+    for (const search of ['york', 'NY']) {
+      assert.deepEqual(json(`search(${JSON.stringify(search)}).map(member => member.c)`), ['N0SYN']);
+    }
+  }
+});
+
+test('Georgia with a 4L callsign has no US state tag', () => {
+  const {context, run, json, elements} = harness();
+  context.input.members = [
+    {...context.input.members[0], callsign: '4L0SYN', qth: 'Georgia'},
+    {...context.input.members[1], qth: 'GA'},
+  ];
+  context.input.og_assignments = [];
+  run('ROSTER = parseRoster(input); drawList()');
+  const [country, state] = elements.get('#results').children;
+  assert.match(country.children[1].children[1].textContent, /Georgia$/);
+  assert.equal(country.children[2].textContent, '');
+  assert.equal(state.children[2].textContent, 'GA');
+  assert.deepEqual(json('search("GA").map(member => member.c)'), ['N0SYN']);
+});
+
 test('pasting and uploading support V2 snapshots and reject V1 without replacing the roster', async () => {
   const {context, run, json, elements} = harness();
   const paste = snapshot => {
