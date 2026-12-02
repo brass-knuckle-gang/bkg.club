@@ -15,6 +15,7 @@ Build to `dist/` or an external preview directory. The snapshot and verified pho
 ## Reviewed membership rules
 
 `callsign`, `name`, and `qth` are authoritative reviewed values. The build uses the reviewed values for the site and member notes.
+For U.S. callsigns, administration stores U.S. state and District of Columbia QTHs as two-letter postal codes, such as `UT` for Utah. The published `qth` carries the stored value. The site also accepts full state names in older snapshots.
 
 `sponsor_bkg_number` resolves through the stable exported membership number to the sponsor's current reviewed callsign. Null references stay null. Historical callsigns, stale cache records, or a later member reusing a callsign cannot recreate a suppressed sponsor edge.
 

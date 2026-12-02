@@ -25,6 +25,8 @@ class PublisherV2Tests(PublicationBuildFixture):
         self.write_roster()
 
     def test_v2_publishes_exact_admin_locations_photos_and_snapshot_offline(self):
+        self.envelope["members"][0]["qth"] = "UT"
+        self.write_roster()
         self.assertEqual(self.build(), 0)
         validate_dist(self.dist)
         self.assertEqual(self.data("nearby.html", "GEO_DATA"), [
@@ -43,6 +45,7 @@ class PublisherV2Tests(PublicationBuildFixture):
         thumbnail = roster_assets.roster_thumbnail_path(self.photo["sha256"])
         roster_assets.verify_roster_thumbnail((self.dist / thumbnail).read_bytes())
         index = (self.dist / "index.html").read_text(encoding="utf-8")
+        self.assertIn('<div class="member-name">Synthetic First</div><div class="rl-place">UT</div>', index)
         self.assertIn(f'src="{thumbnail}" data-full-src="{public_photo.relative_to(self.dist).as_posix()}"', index)
         self.assertFalse((self.dist / "images/mugshots-override").exists())
 
@@ -126,6 +129,18 @@ class PublisherV2Tests(PublicationBuildFixture):
         outbreak = next(entry for entry in self.data("outbreak.html", "OUTBREAK_DATA") if entry["num"] == 21)
         self.assertEqual((outbreak["state"], outbreak["dx"]), (None, "Canada"))
         self.assertIn("BKG #21 (Canada OG)", (self.dist / "members.txt").read_text(encoding="utf-8"))
+
+    def test_georgia_country_is_distinguished_from_us_state(self):
+        members = self.envelope["members"]
+        members[0]["qth"] = "Georgia"
+        members[1].update(callsign="4L0SYN", qth="Georgia")
+        members[2].update(callsign="4I0SYN", qth="GA")
+        members[3]["qth"] = "Republic of Georgia"
+        self.write_roster()
+        self.assertEqual(self.build(), 0)
+        territory = self.data("index.html", "MAP_DATA")
+        self.assertEqual([entry["num"] for entry in territory["states"]["GA"]], [1, 12])
+        self.assertEqual([entry["num"] for entry in territory["dx"]["Georgia"]["members"]], [7, 21])
 
     def test_null_photo_removes_old_assets_and_offline_origin_is_checked(self):
         self.assertEqual(self.build(), 0)

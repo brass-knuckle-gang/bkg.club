@@ -350,6 +350,7 @@ const US = {Alabama:"AL",Alaska:"AK",Arizona:"AZ",Arkansas:"AR",California:"CA",
  Pennsylvania:"PA","Rhode Island":"RI","South Carolina":"SC","South Dakota":"SD",Tennessee:"TN",
  Texas:"TX",Utah:"UT",Vermont:"VT",Virginia:"VA",Washington:"WA","West Virginia":"WV",
  Wisconsin:"WI",Wyoming:"WY"};
+const US_STATE_NAMES = new Map(Object.entries(US).map(([name, code]) => [code, name]));
 
 let sel = null, finish = "emboss", lastSvg = "", buildingZip = false;
 
@@ -369,7 +370,11 @@ function parseRoster(d){
        ![m.callsign, m.name, m.qth].every(v => typeof v === "string"))
       throw new Error("The roster contains an invalid or duplicate member");
     numbers.add(m.bkg_number);
-    return {n:m.bkg_number, c:m.callsign, nm:m.name, q:m.qth};
+    const qth = US_STATE_NAMES.get(m.qth) ?? m.qth;
+    const georgianCall = m.callsign.toUpperCase().startsWith("4L");
+    const isGeorgiaCountry = georgianCall && m.qth.trim().toLowerCase() === "georgia";
+    const stateCode = !isGeorgiaCountry && Object.hasOwn(US, qth) ? US[qth] : "";
+    return {n:m.bkg_number, c:m.callsign, nm:m.name, q:qth, stateCode};
   });
   for(const a of d.og_assignments){
     if(!a || !numbers.has(a.bkg_number) || typeof a.region_key !== "string" || !a.region_key.trim() ||
@@ -436,7 +441,7 @@ function search(q){
   if(q) list = list.filter(m =>
     m.c.toLowerCase().includes(q) || m.nm.toLowerCase().includes(q) ||
     m.q.toLowerCase().includes(q) || String(m.n) === q ||
-    (US[m.q]||"").toLowerCase() === q);
+    m.stateCode.toLowerCase() === q);
   return list.slice(0, 120);
 }
 function drawList(){
@@ -459,7 +464,7 @@ function drawList(){
     mid.append(call, who);
     const right = document.createElement("span");
     if(og){ right.className = "og"; right.textContent = og; }
-    else { right.className = "qth"; right.textContent = US[m.q] || ""; }
+    else { right.className = "qth"; right.textContent = m.stateCode; }
     li.append(num, mid, right);
     const pick = () => choose(m);
     li.addEventListener("click", pick);
