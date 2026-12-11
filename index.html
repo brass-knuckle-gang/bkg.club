@@ -1834,6 +1834,91 @@
     <link rel="stylesheet" href="assets/roster.css">
 </head>
 <body>
+    <!-- SK-MEMORIAL:START - temporary. Delete everything from here to SK-MEMORIAL:END to remove. -->
+    <style>
+        .sk-overlay {
+            position: fixed; inset: 0; z-index: 10000;
+            display: none; align-items: center; justify-content: center;
+            padding: 16px; background: rgba(0, 0, 0, 0.94);
+        }
+        .sk-overlay.is-open { display: flex; }
+        .sk-card {
+            max-width: 480px; width: 100%; text-align: center;
+            max-height: calc(100vh - 32px); overflow-y: auto;
+            padding: 28px 28px 24px; background: #0b0b0b;
+            border: 2px solid var(--brass); box-shadow: 0 0 40px rgba(212, 175, 55, 0.25);
+            color: #e8e2cf; font-family: 'Special Elite', 'Courier New', monospace; font-weight: 400;
+        }
+        .sk-photo {
+            display: block; margin: 0 auto 20px; height: min(40vh, 360px); width: auto; max-width: 100%;
+            border: 2px solid var(--brass); filter: grayscale(0.25);
+        }
+        .sk-morse { color: var(--brass); letter-spacing: 6px; font-size: 22px; margin-bottom: 12px; }
+        .sk-label { color: var(--brass); font-size: 14px; letter-spacing: 4px; text-transform: uppercase; }
+        .sk-name { font-size: 30px; margin: 14px 0 4px; color: #fff; line-height: 1.2; }
+        .sk-call { font-size: 22px; color: var(--brass-light); letter-spacing: 3px; }
+        .sk-member { font-size: 14px; color: #a59f8c; margin-top: 6px; }
+        .sk-text { font-size: 16px; line-height: 1.6; margin: 16px 0 20px; }
+        .sk-lyfe {
+            font-family: 'Bangers', 'Impact', sans-serif; font-weight: 400; font-size: 28px;
+            letter-spacing: 3px; color: var(--brass-light); margin: 0 0 16px;
+        }
+        .sk-btn {
+            font-family: inherit; font-size: 16px; letter-spacing: 2px; cursor: pointer;
+            padding: 10px 26px; background: transparent; color: var(--brass);
+            border: 1px solid var(--brass);
+        }
+        .sk-btn:hover, .sk-btn:focus-visible { background: var(--brass); color: #000; outline: none; }
+        .sk-ribbon {
+            display: none; position: relative; z-index: 50; width: 100%; padding: 6px 12px;
+            background: #000; border-bottom: 1px solid var(--brass); color: var(--brass);
+            font-family: 'Special Elite', 'Courier New', monospace; font-weight: 400;
+            font-size: 14px; text-align: center; cursor: pointer;
+        }
+        .sk-ribbon.is-shown { display: block; }
+        .sk-ribbon:hover { color: var(--brass-light); }
+    </style>
+    <button type="button" class="sk-ribbon" id="skRibbon">In memory of Eric Rosenkrantz, KQ4SXR · Silent Key</button>
+    <div class="sk-overlay" id="skOverlay" role="dialog" aria-modal="true" aria-labelledby="skName">
+        <div class="sk-card">
+            <img class="sk-photo" src="assets/sk-kq4sxr.jpg" alt="Eric Rosenkrantz, KQ4SXR, wearing his BKG #457 medallion" width="560" height="876">
+            <div class="sk-morse" aria-hidden="true">···−·−</div>
+            <div class="sk-label">Silent Key</div>
+            <div class="sk-name" id="skName">Eric Rosenkrantz</div>
+            <div class="sk-call">KQ4SXR</div>
+            <div class="sk-member">Brass Knuckle Gang member #457</div>
+            <p class="sk-text">The Brass Knuckle Gang has lost one of our own.<br>Eric's key has gone silent, but he's still one of us.</p>
+            <div class="sk-lyfe">BKG 4 LYFE</div>
+            <button type="button" class="sk-btn" id="skClose">73, Eric</button>
+        </div>
+    </div>
+    <script>
+        (function () {
+            // Stops showing on its own after this date. Remove the whole block when done.
+            var EXPIRES = new Date('2027-01-10T00:00:00');
+            var KEY = 'bkg-sk-kq4sxr-seen';
+            if (new Date() >= EXPIRES) return;
+            var overlay = document.getElementById('skOverlay');
+            var ribbon = document.getElementById('skRibbon');
+            var closeBtn = document.getElementById('skClose');
+            function seen() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+            function open() { overlay.classList.add('is-open'); closeBtn.focus(); }
+            function close() {
+                overlay.classList.remove('is-open');
+                ribbon.classList.add('is-shown');
+                try { localStorage.setItem(KEY, '1'); } catch (e) {}
+            }
+            closeBtn.addEventListener('click', close);
+            ribbon.addEventListener('click', open);
+            overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && overlay.classList.contains('is-open')) close();
+            });
+            if (seen()) ribbon.classList.add('is-shown'); else open();
+        })();
+    </script>
+    <!-- SK-MEMORIAL:END -->
+
     <!-- Backgrounds -->
     <div class="tiled-bg"></div>
     <div class="grunge-overlay"></div>
