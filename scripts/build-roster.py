@@ -31,6 +31,13 @@ NEARBY_PATH = REPO_ROOT / "nearby.html"
 OUTBREAK_PATH = REPO_ROOT / "outbreak.html"
 NEW_BADGE_LIMIT = 3  # last N members get the "NEW!!" badge
 
+# Silent keys: callsign -> badge label. Website display only (approved by the
+# admin team 2026-12-10); the roster data contract is unchanged. Each badge
+# links to that member's entry on memoriam.html (anchor = lowercase callsign).
+SILENT_KEYS = {
+    "KQ4SXR": "SK OG",  # Eric Rosenkrantz, #457, the gang's first silent key
+}
+
 # Roster layout on index.html: "list" is the searchable list/mugshot wall;
 # "classic" is the original card wall, kept as a rollback. The deploy workflow
 # sets ROSTER_LAYOUT from the repository variable of the same name, so the old
@@ -169,6 +176,15 @@ def territory_og_badge_html(member: dict) -> str:
     return f'\n                    <div class="state-og-badge" title="{title}">{label} OG</div>'
 
 
+def silent_key_badge(member: dict, css_class: str) -> str:
+    label = SILENT_KEYS.get(member["callsign"].upper())
+    if not label:
+        return ""
+    anchor = html_escape(member["callsign"].lower())
+    return (f'<a class="{css_class}" href="memoriam.html#{anchor}" '
+            f'title="Silent key · In Memoriam">{html_escape(label)}</a>')
+
+
 def mugshot_inner_html(member: dict) -> str:
     path = member.get("mugshot_path")
     if path:
@@ -218,6 +234,9 @@ def render_member_card(member: dict, *, is_new: bool) -> str:
     if is_new:
         badge_html = '\n                    <div class="new-badge">NEW!!</div>'
     badge_html += territory_og_badge_html(member)
+    sk_html = silent_key_badge(member, "sk-roster-badge")
+    if sk_html:
+        badge_html += "\n                    " + sk_html
     mugshot_inner = mugshot_inner_html(member)
     return f"""                <!-- {callsign} -->
                 <div class="member-card">{badge_html}
@@ -314,7 +333,7 @@ def render_roster_row(member: dict, *, is_new: bool) -> str:
     name = html_escape(member["name"])
     place, flag = roster_place(member)
     sponsor = member.get("sponsor_member")
-    badges = ""
+    badges = silent_key_badge(member, "rl-b rl-sk")
     if member["number"] == 1:
         badges += '<span class="rl-b rl-boss">GODFATHER</span>'
     badges += territory_og_badge_html(member).strip()

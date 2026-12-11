@@ -235,6 +235,8 @@
 .rl-og { background: var(--rl-brass); color: var(--rl-ink); }
 .rl .state-og-badge { background: var(--rl-red); color: var(--rl-paper); }
 .rl-new { background: var(--rl-lime); color: var(--rl-ink); }
+.rl-sk { background: #000; color: var(--rl-brass); box-shadow: inset 0 0 0 1px var(--rl-brass); text-decoration: none; }
+.rl-sk:hover { background: var(--rl-brass); color: var(--rl-ink); }
 
 /* ---------- mugshot wall view ---------- */
 .rl[data-view="wall"] .rl-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; padding-top: 10px; }

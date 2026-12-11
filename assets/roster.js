@@ -306,6 +306,7 @@
     root.addEventListener("click", function (e) {
         var card = e.target.closest(".rl-fcard");
         var row = e.target.closest(".rl-row[id]");
+        if (e.target.closest(".rl-sk")) return; // silent-key badge goes to memoriam.html
         var target = card ? byCall[card.dataset.call.toUpperCase()] : row ? byCall[row.id.toUpperCase()] : null;
         if (!target) return;
         if (e.target.closest("a") && (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1)) return;
