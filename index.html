@@ -1852,22 +1852,37 @@
         }
         .sk-overlay.is-open { display: flex; }
         .sk-card {
+            position: relative; display: flex; flex-direction: column;
             max-width: 480px; width: 100%; text-align: center;
-            max-height: calc(100vh - 32px); overflow-y: auto;
-            padding: 28px 28px 24px; background: #0b0b0b;
+            /* 100dvh = the screen space actually visible on phones (iOS Safari's 100vh is taller) */
+            max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow: hidden;
+            background: #0b0b0b;
             border: 2px solid var(--brass); box-shadow: 0 0 40px rgba(212, 175, 55, 0.25);
             color: #e8e2cf; font-family: 'Special Elite', 'Courier New', monospace; font-weight: 400;
         }
         .sk-photo {
-            display: block; margin: 0 auto 20px; height: min(40vh, 360px); width: auto; max-width: 100%;
+            display: block; margin: 0 auto 20px; width: auto; max-width: 100%;
+            height: 36vh; height: 36dvh; max-height: 340px;
             border: 2px solid var(--brass); filter: grayscale(0.25);
         }
+        .sk-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 28px 28px 8px; }
+        .sk-foot {
+            flex: 0 0 auto; padding: 12px 28px 16px;
+            border-top: 1px solid rgba(212, 175, 55, 0.35); background: #0b0b0b;
+        }
+        .sk-x {
+            position: absolute; top: 6px; right: 6px; z-index: 2; width: 44px; height: 44px;
+            display: flex; align-items: center; justify-content: center;
+            font: 400 22px/1 'Courier New', monospace; cursor: pointer;
+            color: var(--brass); background: rgba(0, 0, 0, 0.75); border: 1px solid var(--brass); border-radius: 50%;
+        }
+        .sk-x:hover, .sk-x:focus-visible { background: var(--brass); color: #000; outline: none; }
         .sk-morse { color: var(--brass); letter-spacing: 6px; font-size: 22px; margin-bottom: 12px; }
         .sk-label { color: var(--brass); font-size: 14px; letter-spacing: 4px; text-transform: uppercase; }
         .sk-name { font-size: 30px; margin: 14px 0 4px; color: #fff; line-height: 1.2; }
         .sk-call { font-size: 22px; color: var(--brass-light); letter-spacing: 3px; }
         .sk-member { font-size: 14px; color: #a59f8c; margin-top: 6px; }
-        .sk-text { font-size: 16px; line-height: 1.6; margin: 16px 0 20px; }
+        .sk-text { font-size: 16px; line-height: 1.6; margin: 16px 0 12px; }
         .sk-og {
             display: inline-block; margin: 10px 0 2px; padding: 3px 12px 1px;
             font-family: 'Bangers', 'Impact', sans-serif; font-weight: 400; font-size: 20px; letter-spacing: 3px;
@@ -1876,7 +1891,7 @@
         }
         .sk-lyfe {
             font-family: 'Bangers', 'Impact', sans-serif; font-weight: 400; font-size: 28px;
-            letter-spacing: 3px; color: var(--brass-light); margin: 0 0 16px;
+            letter-spacing: 3px; color: var(--brass-light); margin: 0 0 10px;
         }
         .sk-btn {
             font-family: inherit; font-size: 16px; letter-spacing: 2px; cursor: pointer;
@@ -1884,7 +1899,7 @@
             border: 1px solid var(--brass);
         }
         .sk-btn:hover, .sk-btn:focus-visible { background: var(--brass); color: #000; outline: none; }
-        .sk-more { display: block; margin-top: 14px; font-size: 14px; color: #a59f8c; }
+        .sk-more { display: block; margin-top: 10px; font-size: 14px; color: #a59f8c; }
         .sk-more:hover { color: var(--brass); }
         .sk-ribbon {
             display: none; position: relative; z-index: 50; width: 100%; padding: 6px 12px;
@@ -1898,6 +1913,8 @@
     <button type="button" class="sk-ribbon" id="skRibbon">In memory of Eric Rosenkrantz, KQ4SXR · Silent Key</button>
     <div class="sk-overlay" id="skOverlay" role="dialog" aria-modal="true" aria-labelledby="skName">
         <div class="sk-card">
+            <button type="button" class="sk-x" id="skX" aria-label="Close">✕</button>
+            <div class="sk-body">
             <img class="sk-photo" src="assets/sk-kq4sxr.jpg" alt="Eric Rosenkrantz, KQ4SXR, wearing his BKG #457 medallion" width="560" height="876">
             <div class="sk-morse" aria-hidden="true">···−·−</div>
             <div class="sk-label">Silent Key</div>
@@ -1906,9 +1923,12 @@
             <div class="sk-member">Brass Knuckle Gang member #457</div>
             <div class="sk-og" title="The gang's first silent key">SK OG</div>
             <p class="sk-text">The Brass Knuckle Gang has lost one of our own.<br>Eric's key has gone silent, but he's still one of us.</p>
+            </div>
+            <div class="sk-foot">
             <div class="sk-lyfe">BKG 4 LYFE</div>
             <button type="button" class="sk-btn" id="skClose">73, Eric</button>
             <a class="sk-more" href="memoriam.html">In Memoriam →</a>
+            </div>
         </div>
     </div>
     <script>
@@ -1928,6 +1948,7 @@
                 try { localStorage.setItem(KEY, '1'); } catch (e) {}
             }
             closeBtn.addEventListener('click', close);
+            document.getElementById('skX').addEventListener('click', close);
             ribbon.addEventListener('click', open);
             overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
             document.addEventListener('keydown', function (e) {
