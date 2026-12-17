@@ -2,7 +2,16 @@
    MEMBER PROFILE BETA (profile.html)
    Matches logs.html conventions without editing assets/bkg.css.
    ============================================================ */
-.recruit-form[hidden], #closedNote[hidden], .profile-result[hidden] { display: none !important; }
+.recruit-form[hidden],
+#closedNote[hidden],
+.profile-result[hidden],
+.profile-qrz-picks[hidden],
+.profile-status-banner[hidden],
+.profile-photo-previews[hidden],
+.profile-photo-card[hidden],
+.profile-photo-upload[hidden],
+#profileContent[hidden] { display: none !important; }
+
 #closedNote { max-width: 640px; margin: 0 auto 18px; border-color: var(--hot-pink); text-align: center; }
 #closedNote a, .recruit-form .form-hint a { color: var(--brass-light); }
 
@@ -79,4 +88,142 @@
     color: #bbb;
     margin-top: 10px;
     line-height: 1.5;
+}
+.profile-readonly-note strong { color: var(--brass-light); }
+
+/* QRZ name quick-pick chips */
+.profile-qrz-picks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+}
+.profile-qrz-label {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.74rem;
+    color: #ccc;
+}
+.profile-qrz-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.profile-qrz-chip {
+    appearance: none;
+    border: 2px solid var(--brass);
+    background: #1a1204;
+    color: var(--brass-light);
+    font-family: 'Comic Neue', sans-serif;
+    font-weight: 700;
+    font-size: 0.82rem;
+    padding: 3px 9px;
+    cursor: pointer;
+}
+.profile-qrz-chip:hover,
+.profile-qrz-chip:focus-visible {
+    background: #2f2108;
+    border-color: var(--brass-light);
+}
+.profile-qrz-chip.is-selected {
+    background: var(--brass);
+    color: #111;
+}
+
+/* Per-field moderation status banners */
+.profile-status-banner {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border: 2px solid var(--brass);
+    background: #1c1505;
+    color: var(--brass-light);
+    font-family: 'Special Elite', monospace;
+    font-size: 0.8rem;
+    line-height: 1.45;
+}
+.profile-status-banner.is-rejected {
+    border-color: var(--hot-pink);
+    background: #22060c;
+    color: #ffd6de;
+}
+.profile-status-banner.is-approved {
+    border-color: var(--lime);
+    background: #051c05;
+    color: #d9ffd9;
+}
+
+/* Photo preview & custom upload */
+.profile-photo-previews {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 12px;
+}
+.profile-photo-card {
+    margin: 0;
+    padding: 8px;
+    border: 2px solid var(--brass);
+    background: #120d05;
+    text-align: center;
+}
+.profile-photo-card-pending {
+    border-style: dashed;
+    border-color: var(--brass-light);
+}
+.profile-photo-card img {
+    display: block;
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border: 1px solid #444;
+    background: #000;
+}
+.profile-photo-card figcaption {
+    margin-top: 6px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.74rem;
+    color: var(--brass-light);
+}
+
+.profile-photo-upload {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed rgba(212, 175, 55, 0.35);
+}
+.profile-photo-upload label {
+    display: block;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.84rem;
+    color: var(--brass-light);
+    margin-bottom: 6px;
+}
+.profile-upload-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+.profile-upload-row input[type="file"] {
+    flex: 1 1 220px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.8rem;
+    color: #eee;
+}
+.profile-upload-row .back-link {
+    margin: 0;
+    font-size: 0.88rem;
+}
+
+/* Login email section */
+.profile-email-section {
+    margin-top: 22px;
+}
+.profile-email-section .back-link {
+    margin: 8px 0 0;
+    font-size: 0.9rem;
+}
+.profile-inline-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
 }

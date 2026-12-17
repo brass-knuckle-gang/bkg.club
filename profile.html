@@ -52,7 +52,7 @@
 
     <div class="marquee-container">
         <div class="marquee-text">
-            ★彡 BKG MEMBER PROFILE BETA!! 彡★ UPDATE UR NAME, QTH, MAP PIN &amp; PHOTO PRIVACY!! 彡★ NO PASSWORDS — JUST A 6-DIGIT EMAIL CODE!! 彡★
+            ★彡 BKG MEMBER PROFILE BETA!! 彡★ UPDATE UR NAME, QTH, MAP PIN, PHOTO &amp; EMAIL!! 彡★ NO PASSWORDS — JUST A 6-DIGIT EMAIL CODE!! 彡★
         </div>
     </div>
 
@@ -63,8 +63,8 @@
 
         <div class="form-note">
             <strong>BETA PREVIEW:</strong> Sign in with the email address on ur BKG membership to update
-            ur display name, QTH, map location, and photo visibility. Access is currently limited to
-            members in the <strong>beta</strong> group.
+            ur display name, QTH, map location, roster photo, and login email. Access is currently limited
+            to members in the <strong>beta</strong> group.
         </div>
 
         <div class="form-note" id="closedNote" hidden>
@@ -81,7 +81,12 @@
                     <div class="form-row">
                         <label for="email">Your email <span class="req">*</span></label>
                         <input type="email" id="email" required maxlength="254" placeholder="u@example.com" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false">
-                        <div class="form-hint">The email on ur BKG membership. We email u a 6-digit code. No password.</div>
+                        <div class="form-hint">
+                            Use the email on file with ur BKG membership (usually the one u joined with).
+                            If ur QRZ email changed since joining, try the older address or ask an officer in
+                            <a href="https://discord.gg/wDs5dth22k" target="_blank" rel="noopener">Discord</a>.
+                            We email u a 6-digit code — no password.
+                        </div>
                     </div>
                 </div>
                 <button type="submit" class="submit-btn" id="sendCode">📨 SEND MY CODE</button>
@@ -112,95 +117,165 @@
 
             <div class="profile-loading" id="profileLoading" hidden>Loading ur membership profile…</div>
 
-            <form id="profileForm" novalidate hidden>
-                <div class="form-fieldset">
-                    <div class="form-legend">🪪 MEMBERSHIP RECORD</div>
-                    <dl class="profile-meta">
-                        <div class="profile-meta-item">
-                            <dt>BKG Number</dt>
-                            <dd id="metaBkg"></dd>
-                        </div>
-                        <div class="profile-meta-item">
-                            <dt>Callsign</dt>
-                            <dd id="metaCallsign"></dd>
-                        </div>
-                        <div class="profile-meta-item">
-                            <dt>Join Date</dt>
-                            <dd id="metaJoinDate"></dd>
-                        </div>
-                        <div class="profile-meta-item">
-                            <dt>Sponsor</dt>
-                            <dd id="metaSponsor"></dd>
-                        </div>
-                        <div class="profile-meta-item" id="metaFormerRow" hidden>
-                            <dt>Former Callsigns</dt>
-                            <dd id="metaFormer"></dd>
-                        </div>
-                        <div class="profile-meta-item" id="metaOgRow" hidden>
-                            <dt>OG Designations</dt>
-                            <dd id="metaOg"></dd>
-                        </div>
-                        <div class="profile-meta-item" id="metaGroupsRow" hidden>
-                            <dt>Groups</dt>
-                            <dd id="metaGroups"></dd>
-                        </div>
-                    </dl>
-                    <p class="profile-readonly-note">
-                        Callsigns follow QRZ automatically; contact a gang officer if ur callsign, sponsor, or email needs help.
-                    </p>
-                </div>
+            <div id="profileContent" hidden>
+                <form id="profileForm" novalidate>
+                    <div class="form-fieldset">
+                        <div class="form-legend">🪪 MEMBERSHIP RECORD</div>
+                        <dl class="profile-meta">
+                            <div class="profile-meta-item">
+                                <dt>BKG Number</dt>
+                                <dd id="metaBkg"></dd>
+                            </div>
+                            <div class="profile-meta-item">
+                                <dt>Callsign</dt>
+                                <dd id="metaCallsign"></dd>
+                            </div>
+                            <div class="profile-meta-item">
+                                <dt>Login Email</dt>
+                                <dd id="metaEmail"></dd>
+                            </div>
+                            <div class="profile-meta-item">
+                                <dt>Join Date</dt>
+                                <dd id="metaJoinDate"></dd>
+                            </div>
+                            <div class="profile-meta-item">
+                                <dt>Sponsor</dt>
+                                <dd id="metaSponsor"></dd>
+                            </div>
+                            <div class="profile-meta-item" id="metaFormerRow" hidden>
+                                <dt>Former Callsigns</dt>
+                                <dd id="metaFormer"></dd>
+                            </div>
+                            <div class="profile-meta-item" id="metaOgRow" hidden>
+                                <dt>OG Designations</dt>
+                                <dd id="metaOg"></dd>
+                            </div>
+                            <div class="profile-meta-item" id="metaGroupsRow" hidden>
+                                <dt>Groups</dt>
+                                <dd id="metaGroups"></dd>
+                            </div>
+                        </dl>
+                        <p class="profile-readonly-note">
+                            Callsigns follow QRZ automatically; contact a gang officer if ur callsign or sponsor needs help.
+                        </p>
+                    </div>
 
-                <div class="form-fieldset">
-                    <div class="form-legend">✏️ ROSTER DISPLAY</div>
-                    <div class="form-grid">
-                        <div class="form-row">
-                            <label for="profileName">Display Name <span class="req">*</span></label>
-                            <input type="text" id="profileName" required maxlength="120" autocomplete="name">
-                            <div class="form-hint">How ur name appears on the public roster card.</div>
-                        </div>
-                        <div class="form-row">
-                            <label for="profileQth">QTH</label>
-                            <input type="text" id="profileQth" maxlength="120" placeholder="e.g. RI, Ontario, or Japan">
-                            <div class="form-hint">U.S. state (name or 2-letter code), Canadian province/territory, or country.</div>
+                    <div class="form-fieldset">
+                        <div class="form-legend">✏️ ROSTER DISPLAY</div>
+                        <div class="form-grid">
+                            <div class="form-row">
+                                <label for="profileName">Display Name <span class="req">*</span></label>
+                                <input type="text" id="profileName" required maxlength="120" autocomplete="name">
+                                <div class="form-hint" id="namePolicyHint">How ur name appears on the public roster card.</div>
+                                <div class="profile-qrz-picks" id="qrzNamePicks" hidden>
+                                    <span class="profile-qrz-label">QRZ names (instant):</span>
+                                    <div class="profile-qrz-buttons" id="qrzNameButtons"></div>
+                                </div>
+                                <div class="profile-status-banner" id="nameStatusBanner" role="status" hidden></div>
+                            </div>
+                            <div class="form-row">
+                                <label for="profileQth">QTH</label>
+                                <input type="text" id="profileQth" maxlength="120" placeholder="e.g. RI, Ontario, or Japan">
+                                <div class="form-hint">U.S. state (name or 2-letter code), Canadian province/territory, or country.</div>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <div class="form-fieldset">
-                    <div class="form-legend">🗺️ MAP &amp; PHOTO PRIVACY</div>
-                    <div class="form-grid">
+                    <div class="form-fieldset">
+                        <div class="form-legend">🗺️ MAP &amp; PHOTO PRIVACY</div>
+                        <div class="form-grid">
+                            <div class="form-row">
+                                <label for="mapMode">Map Location</label>
+                                <select id="mapMode">
+                                    <option value="automatic">Automatic (from QRZ grid)</option>
+                                    <option value="manual">Manual grid square</option>
+                                    <option value="hidden">Hidden (no map pin or nearby listing)</option>
+                                </select>
+                                <div class="form-hint" id="mapStatusHint"></div>
+                            </div>
+                            <div class="form-row" id="manualGridRow" hidden>
+                                <label for="manualGrid">Maidenhead Grid Square <span class="req">*</span></label>
+                                <input type="text" id="manualGrid" maxlength="8" placeholder="e.g. FN41 or FN41pr" autocapitalize="characters" spellcheck="false">
+                                <div class="form-hint">4- or 6-character grid square. Only the grid center is published.</div>
+                            </div>
+                        </div>
                         <div class="form-row">
-                            <label for="mapMode">Map Location</label>
-                            <select id="mapMode">
-                                <option value="automatic">Automatic (from QRZ grid)</option>
-                                <option value="manual">Manual grid square</option>
-                                <option value="hidden">Hidden (no map pin or nearby listing)</option>
+                            <label for="photoMode">Roster Photo</label>
+                            <select id="photoMode">
+                                <option value="keep-manual" id="photoModeKeepManual" hidden disabled>Custom club photo (approved)</option>
+                                <option value="automatic">Automatic (QRZ or club photo)</option>
+                                <option value="hidden">Hidden (no photo published)</option>
                             </select>
-                            <div class="form-hint" id="mapStatusHint"></div>
+                            <div class="form-hint" id="photoStatusHint"></div>
                         </div>
-                        <div class="form-row" id="manualGridRow" hidden>
-                            <label for="manualGrid">Maidenhead Grid Square <span class="req">*</span></label>
-                            <input type="text" id="manualGrid" maxlength="8" placeholder="e.g. FN41 or FN41pr" autocapitalize="characters" spellcheck="false">
-                            <div class="form-hint">4- or 6-character grid square. Only the grid center is published.</div>
+
+                        <div class="profile-photo-previews" id="photoPreviews" hidden>
+                            <figure class="profile-photo-card" id="currentPhotoWrap" hidden>
+                                <img id="currentPhotoImg" alt="Current roster photo">
+                                <figcaption>Current photo</figcaption>
+                            </figure>
+                            <figure class="profile-photo-card profile-photo-card-pending" id="pendingPhotoWrap" hidden>
+                                <img id="pendingPhotoImg" alt="Pending roster photo">
+                                <figcaption>⏳ Pending review</figcaption>
+                            </figure>
+                        </div>
+
+                        <div class="profile-status-banner" id="photoStatusBanner" role="status" hidden></div>
+
+                        <div class="profile-photo-upload" id="photoUploadWrap" hidden>
+                            <label for="photoFile">Upload a Custom Roster Photo</label>
+                            <div class="profile-upload-row">
+                                <input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp">
+                                <button type="button" class="back-link" id="uploadPhotoBtn">📷 UPLOAD PHOTO</button>
+                            </div>
+                            <div class="form-hint">
+                                JPG, PNG, or WebP up to 10 MB. Resized automatically with EXIF metadata stripped, and reviewed by an officer before going live.
+                            </div>
+                            <div class="profile-result" id="photoUploadResult" role="status" aria-live="polite" hidden>
+                                <span id="photoUploadResultText"></span>
+                            </div>
                         </div>
                     </div>
-                    <div class="form-row">
-                        <label for="photoMode">Roster Photo</label>
-                        <select id="photoMode">
-                            <option value="keep-manual" id="photoModeKeepManual" hidden disabled>Custom club photo (officer-managed)</option>
-                            <option value="automatic">Automatic (QRZ or club photo)</option>
-                            <option value="hidden">Hidden (no photo published)</option>
-                        </select>
-                        <div class="form-hint" id="photoStatusHint"></div>
+
+                    <button type="submit" class="submit-btn" id="saveProfile">💾 SAVE PROFILE</button>
+
+                    <div class="profile-result" id="saveResult" role="status" aria-live="polite" hidden>
+                        <span id="saveResultText"></span>
+                    </div>
+                </form>
+
+                <div class="form-fieldset profile-email-section" id="emailChangeSection">
+                    <div class="form-legend">✉️ LOGIN EMAIL</div>
+                    <p class="profile-readonly-note">
+                        Current login email: <strong id="currentEmailDisplay"></strong>. Changing it requires verifying a 6-digit code sent to the new address.
+                    </p>
+
+                    <form id="emailChangeStartForm" novalidate>
+                        <div class="form-row">
+                            <label for="newEmail">New email address</label>
+                            <input type="email" id="newEmail" required maxlength="254" placeholder="new@example.com" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false">
+                            <div class="form-hint">Your membership email stays the same until u verify the code sent to this address.</div>
+                        </div>
+                        <button type="submit" class="back-link" id="sendEmailChangeCode">📨 SEND VERIFICATION CODE</button>
+                    </form>
+
+                    <form id="emailChangeVerifyForm" novalidate hidden>
+                        <div class="form-row">
+                            <label for="emailChangeCode">6-digit code sent to <strong id="emailChangeTarget"></strong></label>
+                            <input type="text" id="emailChangeCode" required maxlength="12" placeholder="123456" autocomplete="one-time-code" inputmode="numeric" spellcheck="false">
+                            <div class="form-hint">Codes expire in 10 minutes.</div>
+                        </div>
+                        <div class="profile-inline-actions">
+                            <button type="submit" class="back-link" id="verifyEmailChange">✅ VERIFY &amp; UPDATE EMAIL</button>
+                            <button type="button" class="back-link" id="cancelEmailChange">CANCEL</button>
+                        </div>
+                    </form>
+
+                    <div class="profile-result" id="emailChangeResult" role="status" aria-live="polite" hidden>
+                        <span id="emailChangeResultText"></span>
                     </div>
                 </div>
-
-                <button type="submit" class="submit-btn" id="saveProfile">💾 SAVE PROFILE</button>
-
-                <div class="profile-result" id="saveResult" role="status" aria-live="polite" hidden>
-                    <span id="saveResultText"></span>
-                </div>
-            </form>
+            </div>
         </section>
     </main>
 
