@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>~*~BKG TURF WARS~*~ Who Runs The Grid??</title>
+    <meta name="bkg-member-api" content="">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231a0a00' stroke='%23D4AF37' stroke-width='2'/%3E%3Crect x='5' y='20' width='22' height='6' rx='2' fill='%23D4AF37'/%3E%3Crect x='5' y='16' width='22' height='5' fill='%23D4AF37'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Comic+Neue:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/bkg.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <style>
+        .turf-belt { max-width:900px; margin:0 auto 20px; text-align:center; border:4px ridge var(--brass-light); background:linear-gradient(180deg,rgba(212,175,55,.2),rgba(0,0,0,.9)); padding:16px 14px; box-shadow:0 0 22px rgba(255,215,0,.35); }
+        .turf-belt-label { font-family:'Special Elite',monospace; font-size:.8rem; color:var(--brass); letter-spacing:2px; }
+        .turf-belt-name { font-family:'Anton',sans-serif; font-size:2.2rem; color:var(--brass-light); letter-spacing:3px; text-shadow:3px 3px 0 var(--blood-red); line-height:1.1; }
+        .turf-belt-motto { font-family:'Special Elite',monospace; font-size:.85rem; color:#ddd; margin-bottom:10px; }
+        .turf-belt-holder { font-family:'Bangers',cursive; font-size:2rem; letter-spacing:2px; color:#fff; overflow-wrap:anywhere; }
+        .turf-belt-note { font-family:'Special Elite',monospace; font-size:.85rem; color:var(--lime); margin-top:4px; }
+        .turf-status { max-width:900px; margin:0 auto 18px; text-align:center; font-family:'Special Elite',monospace; color:var(--lime); border:2px dashed var(--brass-dark); padding:12px; background:rgba(0,0,0,.8); }
+        .turf-status[hidden], #turfLive[hidden], #turfMapWrap[hidden], #moreBoard[hidden] { display:none; }
+        .lookup { max-width:900px; margin:0 auto 18px; border:3px solid var(--brass); background:rgba(0,0,0,.8); padding:16px; }
+        .lookup h3 { font-family:'Bangers',cursive; color:var(--brass-light); font-size:1.5rem; letter-spacing:1px; margin-bottom:10px; }
+        .lookup-line { display:flex; gap:6px; }
+        .lookup input { flex:1; min-width:0; max-width:320px; padding:10px; font:inherit; font-size:1.1rem; background:#111; color:#fff; border:2px solid var(--brass); text-transform:uppercase; }
+        .lookup button { padding:10px 18px; font-family:'Bangers',cursive; font-size:1.2rem; background:var(--blood-red); color:#fff; border:2px solid var(--brass); }
+        .lookup-out { margin-top:12px; min-height:1.6em; line-height:1.5; overflow-wrap:anywhere; }
+        .hl { color:var(--brass-light); }
+        #turfMap { height:clamp(320px, 72vw, 640px); border:4px ridge var(--brass); background:#111; max-width:1000px; margin:0 auto; }
+        #turfMap .leaflet-tile { filter:invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.6); }
+        #turfMap .leaflet-control-attribution { background:rgba(0,0,0,.8); color:#999; }
+        #turfMap .leaflet-control-attribution a { color:var(--brass-light); }
+        #turfMap .leaflet-interactive:focus { outline:none; }
+        .turf-pop { font-family:'Special Elite',monospace; font-size:.85rem; line-height:1.45; min-width:170px; }
+        .turf-pop b { font-family:'Bangers',cursive; font-size:1.3rem; letter-spacing:1px; font-weight:400; }
+        .turf-pop .row { display:flex; justify-content:space-between; gap:14px; }
+        .turf-pop .sw { display:inline-block; width:10px; height:10px; margin-right:6px; border:1px solid #000; }
+        .turf-legend { max-width:1000px; margin:10px auto 0; display:flex; flex-wrap:wrap; gap:6px 18px; justify-content:center; font-family:'Special Elite',monospace; font-size:.8rem; color:#ccc; }
+        .turf-legend i { display:inline-block; width:22px; height:14px; vertical-align:-2px; margin-right:6px; border:2px solid #888; }
+        .turf-legend .l-owned { background:hsl(200,75%,55%); }
+        .turf-legend .l-contested { background:repeating-linear-gradient(45deg,hsl(20,80%,55%) 0 5px,hsl(280,75%,58%) 5px 10px); }
+        .turf-legend .l-title { background:hsl(200,75%,55%); border-color:var(--brass-light); box-shadow:0 0 6px var(--brass-light); }
+        .kingpins { max-width:900px; margin:26px auto 0; }
+        .kingpin-row { cursor:pointer; }
+        .kingpin-row .sw { display:inline-block; width:14px; height:14px; border:2px solid #000; margin-right:8px; flex:none; }
+        .turf-more { display:block; margin:12px auto 0; }
+        .report-row { font-family:'Special Elite',monospace; font-size:.85rem; padding:8px 0; border-bottom:1px dashed #444; line-height:1.5; }
+        .report-row:last-child { border-bottom:0; }
+        .fine { max-width:900px; margin:34px auto 0; border:3px solid var(--blood-red); background:rgba(0,0,0,.85); padding:16px 20px; }
+        .fine h3 { font-family:'Bangers',cursive; color:var(--brass-light); font-size:1.6rem; margin-bottom:8px; }
+        .fine li { margin:6px 0 6px 20px; line-height:1.45; }
+    </style>
+</head>
+<body>
+    <div class="tiled-bg"></div>
+    <div class="grunge-overlay"></div>
+    <div class="floating-knuckle">🤜</div>
+    <div class="floating-knuckle">🤛</div>
+    <div class="floating-knuckle">🤜</div>
+    <div class="floating-knuckle">🤛</div>
+
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-area">
+                <div>
+                    <a href="index.html" class="logo-text"><span>BKG</span>.club</a>
+                    <div class="tagline">Get ur brass on the air!! ✨</div>
+                </div>
+            </div>
+            <nav class="nav-links">
+                <a href="index.html#home">HOME</a>
+                <a href="index.html#bylaws">BYLAWS</a>
+                <a href="index.html#join">JOIN</a>
+                <a href="index.html#roster">ROSTER</a>
+                <a href="index.html#map">MAP</a>
+                <a href="nearby.html">NEARBY</a>
+                <a href="tree.html">DOWNLINE</a>
+                <a href="recruit.html">RECRUIT</a>
+                <a href="clubs.html">CLUBS</a>
+                <a href="safety.html">SAFETY</a>
+                <a href="outbreak.html">OUTBREAK</a>
+                <a href="badges.html">BADGES</a>
+                <a href="awards.html">AWARDS</a>
+                <a href="turf.html" class="active">TURF WARS</a>
+                <a href="arcade.html">ARCADE</a>
+                <a href="memoriam.html">IN MEMORIAM</a>
+                <a href="https://programmer.bkg.club" target="_blank" rel="noopener">PROGRAMMER</a>
+                <a href="https://discord.gg/wDs5dth22k" target="_blank" rel="noopener">DISCORD</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="marquee-container">
+        <div class="marquee-text">
+            ★彡 WHO RUNS THE GRID?? 彡★ CLAIM UR TURF!! 彡★ 2 METER CW OR BUST!!! 彡★ SEND BOTH GRIDS IN CW OR IT DON'T COUNT!! 彡★ DEFEND WHAT'S URS!! 彡★
+        </div>
+    </div>
+
+    <main class="main-wrapper">
+        <a href="index.html" class="back-link">⟵ BACK 2 HQ</a>
+        <h2 class="section-title">TURF WARS</h2>
+        <div class="section-subtitle">🤜 Work the gang on 2m CW. Take the grid. Hold the grid. 🤜</div>
+
+        <div class="turf-status" id="turfStatus" role="status">Turf Wars ain't open yet. Soon!!</div>
+
+        <div id="turfLive" hidden>
+            <div class="turf-belt">
+                <div class="turf-belt-label">👑 THE TITLE 👑</div>
+                <div class="turf-belt-name">KKAGSOM</div>
+                <div class="turf-belt-motto">King Kong Ain't Got S(not) On Me</div>
+                <div class="turf-belt-holder" id="beltHolder"></div>
+                <div class="turf-belt-note" id="beltNote"></div>
+            </div>
+
+            <div class="lookup">
+                <h3>HOW BIG IS UR TURF?</h3>
+                <div class="lookup-line">
+                    <input id="lookupCall" type="text" placeholder="CALLSIGN" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Callsign">
+                    <button id="lookupGo" type="button">FIND</button>
+                </div>
+                <div class="lookup-out" id="lookupOut" aria-live="polite"></div>
+            </div>
+
+            <div id="turfMapWrap">
+                <div id="turfMap" role="application" aria-label="Map of grid squares and who holds them"></div>
+                <div class="turf-legend">
+                    <span><i class="l-owned"></i>Held by one op (each op gets a color)</span>
+                    <span><i class="l-contested"></i>Contested: tied, both claim it</span>
+                    <span><i class="l-title"></i>The title holder's turf</span>
+                </div>
+            </div>
+
+            <div class="kingpins">
+                <div class="kingpins-title">🏆 BIGGEST TURF 🏆</div>
+                <div id="boardList"></div>
+                <button type="button" class="back-link turf-more" id="moreBoard" hidden>SHOW THE WHOLE BOARD</button>
+            </div>
+
+            <div class="kingpins">
+                <div class="kingpins-title">📰 TURF REPORT 📰</div>
+                <div id="reportList"></div>
+            </div>
+            <div class="legend" id="turfStamp" style="text-align:center;margin-top:10px;font-size:.85rem;color:#bbb;font-family:'Special Elite',monospace;"></div>
+        </div>
+
+        <a href="awards.html" class="back-link" style="display:block;max-width:900px;margin:26px auto 0;text-align:center;">🏅 SEE THE AWARDS ⟶</a>
+
+        <div class="fine">
+            <h3>HOW TURF WORKS</h3>
+            <ul>
+                <li>CW only, on 2 meters or thru a linear satellite, between two numbered gang members.</li>
+                <li>Both ops gotta <strong class="hl">send their 6-character grid in CW</strong>, both ways. No grid exchange, no turf.</li>
+                <li>Every QSO counts for both ops in both grids. Most QSOs in a 6-character grid holds it.</li>
+                <li>Hold the most 6-character grids inside a big grid (like EM63) and the big grid is urs. That's what the map shows.</li>
+                <li>Most big grids takes the title. A tie anywhere is contested, and both ops claim it.</li>
+                <li>The title holder keeps the belt thru a tie. It takes a bigger turf to take it.</li>
+                <li>A QSO only counts for a year. Stop working a grid and it goes back to open territory.</li>
+                <li>Same two ops count once per UTC day, unless one of u moves to a new 6-character grid.</li>
+            </ul>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-text">© 2024 BRASS KNUCKLE GANG | All Rights Reserved | 73 de BKG 🤜</div>
+        <div class="footer-links">
+            <a href="tree.html">DOWNLINE</a>
+            <a href="index.html#roster">ROSTER</a>
+            <a href="https://discord.gg/wDs5dth22k" target="_blank" rel="noopener">DISCORD</a>
+            <a href="index.html#home">TOP</a>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="assets/standings-core.js"></script>
+    <script src="assets/turf.js"></script>
+</body>
+</html>
