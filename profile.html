@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="bkg-member-api" content="https://bkg-member-api.cool-cake-fac1.workers.dev">
+    <title>~*~BKG MEMBER PROFILE~*~ Manage Ur Roster Card!!</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231a0a00' stroke='%23D4AF37' stroke-width='2'/%3E%3Crect x='5' y='20' width='22' height='6' rx='2' fill='%23D4AF37'/%3E%3Crect x='5' y='16' width='22' height='5' fill='%23D4AF37'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/bkg.css">
+    <link rel="stylesheet" href="assets/profile.css">
+</head>
+<body>
+    <div class="tiled-bg"></div>
+    <div class="grunge-overlay"></div>
+    <div class="floating-knuckle">🤜</div>
+    <div class="floating-knuckle">🤛</div>
+    <div class="floating-knuckle">🤜</div>
+    <div class="floating-knuckle">🤛</div>
+
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-area">
+                <div>
+                    <a href="index.html" class="logo-text"><span>BKG</span>.club</a>
+                    <div class="tagline">Get ur brass on the air!! ✨</div>
+                </div>
+            </div>
+            <nav class="nav-links">
+                <a href="index.html#home">HOME</a>
+                <a href="index.html#bylaws">BYLAWS</a>
+                <a href="index.html#join">JOIN</a>
+                <a href="index.html#roster">ROSTER</a>
+                <a href="index.html#map">MAP</a>
+                <a href="nearby.html">NEARBY</a>
+                <a href="tree.html">DOWNLINE</a>
+                <a href="recruit.html">RECRUIT</a>
+                <a href="clubs.html">CLUBS</a>
+                <a href="safety.html">SAFETY</a>
+                <a href="outbreak.html">OUTBREAK</a>
+                <a href="badges.html">BADGES</a>
+                <a href="arcade.html">ARCADE</a>
+                <a href="memoriam.html">IN MEMORIAM</a>
+                <a href="https://programmer.bkg.club" target="_blank" rel="noopener">PROGRAMMER</a>
+                <a href="https://discord.gg/wDs5dth22k" target="_blank" rel="noopener">DISCORD</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="marquee-container">
+        <div class="marquee-text">
+            ★彡 BKG MEMBER PROFILE BETA!! 彡★ UPDATE UR NAME, QTH, MAP PIN, PHOTO &amp; EMAIL!! 彡★ NO PASSWORDS — JUST A 6-DIGIT EMAIL CODE!! 彡★
+        </div>
+    </div>
+
+    <main class="main-wrapper">
+        <a href="index.html" class="back-link">⟵ BACK 2 HQ</a>
+        <h2 class="section-title">MEMBER PROFILE</h2>
+        <div class="section-subtitle">🤜 Manage how ur card shows up on the BKG roster &amp; map!! 🤜</div>
+
+        <div class="form-note">
+            <strong>BETA PREVIEW:</strong> Sign in with the email address on ur BKG membership to update
+            ur display name, QTH, map location, roster photo, and login email. Access is currently limited
+            to members in the <strong>beta</strong> group.
+        </div>
+
+        <div class="form-note" id="closedNote" hidden>
+            <strong>NOT OPEN YET!!</strong> Member profile management is still getting wired up. Watch the
+            <a href="https://discord.gg/wDs5dth22k" target="_blank" rel="noopener">Discord</a> for the word.
+        </div>
+
+        <div class="form-error" id="formError" role="alert" aria-live="assertive"></div>
+
+        <section class="recruit-form" id="signInPanel" aria-labelledby="signInHeading" hidden>
+            <form id="emailForm" novalidate>
+                <div class="form-fieldset">
+                    <div class="form-legend" id="signInHeading" tabindex="-1">🔑 SIGN IN</div>
+                    <div class="form-row">
+                        <label for="email">Your email <span class="req">*</span></label>
+                        <input type="email" id="email" required maxlength="254" placeholder="u@example.com" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false">
+                        <div class="form-hint">
+                            Use the email on file with ur BKG membership (usually the one u joined with).
+                            If ur QRZ email changed since joining, try the older address or ask an officer in
+                            <a href="https://discord.gg/wDs5dth22k" target="_blank" rel="noopener">Discord</a>.
+                            We email u a 6-digit code — no password.
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn" id="sendCode">📨 SEND MY CODE</button>
+            </form>
+
+            <form id="codeForm" novalidate hidden>
+                <div class="form-fieldset">
+                    <div class="form-legend">🔢 ENTER CODE</div>
+                    <div class="form-row">
+                        <label for="code">6-digit code <span class="req">*</span></label>
+                        <input type="text" id="code" required maxlength="12" placeholder="123456" autocomplete="one-time-code" inputmode="numeric" spellcheck="false">
+                        <div class="form-hint">If <strong id="codeTarget"></strong> is eligible for beta, a 6-digit code is on its way. Codes expire in 10 minutes.</div>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn" id="verifyCode">✅ SIGN IN</button>
+                <button type="button" class="back-link" id="changeEmail">⟵ USE A DIFFERENT EMAIL</button>
+            </form>
+        </section>
+
+        <section class="recruit-form" id="profilePanel" aria-labelledby="whoHeading" hidden>
+            <div class="profile-who">
+                <div class="profile-who-name" id="whoHeading" tabindex="-1"></div>
+                <div class="profile-who-actions">
+                    <button type="button" class="back-link" id="reloadProfile">↻ RELOAD</button>
+                    <button type="button" class="back-link" id="signOut">SIGN OUT</button>
+                </div>
+            </div>
+
+            <div class="profile-loading" id="profileLoading" hidden>Loading ur membership profile…</div>
+
+            <div id="profileContent" hidden>
+                <form id="profileForm" novalidate>
+                    <div class="form-fieldset">
+                        <div class="form-legend">🪪 MEMBERSHIP RECORD</div>
+                        <dl class="profile-meta">
+                            <div class="profile-meta-item">
+                                <dt>BKG Number</dt>
+                                <dd id="metaBkg"></dd>
+                            </div>
+                            <div class="profile-meta-item">
+                                <dt>Callsign</dt>
+                                <dd id="metaCallsign"></dd>
+                            </div>
+                            <div class="profile-meta-item">
+                                <dt>Login Email</dt>
+                                <dd id="metaEmail"></dd>
+                            </div>
+                            <div class="profile-meta-item">
+                                <dt>Join Date</dt>
+                                <dd id="metaJoinDate"></dd>
+                            </div>
+                            <div class="profile-meta-item">
+                                <dt>Sponsor</dt>
+                                <dd id="metaSponsor"></dd>
+                            </div>
+                            <div class="profile-meta-item" id="metaFormerRow" hidden>
+                                <dt>Former Callsigns</dt>
+                                <dd id="metaFormer"></dd>
+                            </div>
+                            <div class="profile-meta-item" id="metaOgRow" hidden>
+                                <dt>OG Designations</dt>
+                                <dd id="metaOg"></dd>
+                            </div>
+                            <div class="profile-meta-item" id="metaGroupsRow" hidden>
+                                <dt>Groups</dt>
+                                <dd id="metaGroups"></dd>
+                            </div>
+                        </dl>
+                        <p class="profile-readonly-note">
+                            Callsigns follow QRZ automatically; contact a gang officer if ur callsign or sponsor needs help.
+                        </p>
+                    </div>
+
+                    <div class="form-fieldset">
+                        <div class="form-legend">✏️ ROSTER DISPLAY</div>
+                        <div class="form-grid">
+                            <div class="form-row">
+                                <label for="profileName">Display Name <span class="req">*</span></label>
+                                <input type="text" id="profileName" required maxlength="120" autocomplete="name">
+                                <div class="form-hint" id="namePolicyHint">How ur name appears on the public roster card.</div>
+                                <div class="profile-qrz-picks" id="qrzNamePicks" hidden>
+                                    <span class="profile-qrz-label">QRZ names (instant):</span>
+                                    <div class="profile-qrz-buttons" id="qrzNameButtons"></div>
+                                </div>
+                                <div class="profile-status-banner" id="nameStatusBanner" role="status" hidden></div>
+                            </div>
+                            <div class="form-row">
+                                <label for="profileQth">QTH</label>
+                                <input type="text" id="profileQth" maxlength="120" placeholder="e.g. RI, Ontario, or Japan">
+                                <div class="form-hint">U.S. state (name or 2-letter code), Canadian province/territory, or country.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-fieldset">
+                        <div class="form-legend">🗺️ MAP &amp; PHOTO PRIVACY</div>
+                        <div class="form-grid">
+                            <div class="form-row">
+                                <label for="mapMode">Map Location</label>
+                                <select id="mapMode">
+                                    <option value="automatic">Automatic (from QRZ grid)</option>
+                                    <option value="manual">Manual grid square</option>
+                                    <option value="hidden">Hidden (no map pin or nearby listing)</option>
+                                </select>
+                                <div class="form-hint" id="mapStatusHint"></div>
+                            </div>
+                            <div class="form-row" id="manualGridRow" hidden>
+                                <label for="manualGrid">Maidenhead Grid Square <span class="req">*</span></label>
+                                <input type="text" id="manualGrid" maxlength="8" placeholder="e.g. FN41 or FN41pr" autocapitalize="characters" spellcheck="false">
+                                <div class="form-hint">4- or 6-character grid square. Only the grid center is published.</div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <label for="photoMode">Roster Photo</label>
+                            <select id="photoMode">
+                                <option value="keep-manual" id="photoModeKeepManual" hidden disabled>Custom club photo (approved)</option>
+                                <option value="automatic">Automatic (QRZ or club photo)</option>
+                                <option value="hidden">Hidden (no photo published)</option>
+                            </select>
+                            <div class="form-hint" id="photoStatusHint"></div>
+                        </div>
+
+                        <div class="profile-photo-previews" id="photoPreviews" hidden>
+                            <figure class="profile-photo-card" id="currentPhotoWrap" hidden>
+                                <img id="currentPhotoImg" alt="Current roster photo">
+                                <figcaption>Current photo</figcaption>
+                            </figure>
+                            <figure class="profile-photo-card profile-photo-card-pending" id="pendingPhotoWrap" hidden>
+                                <img id="pendingPhotoImg" alt="Pending roster photo">
+                                <figcaption>⏳ Pending review</figcaption>
+                            </figure>
+                        </div>
+
+                        <div class="profile-status-banner" id="photoStatusBanner" role="status" hidden></div>
+
+                        <div class="profile-photo-upload" id="photoUploadWrap" hidden>
+                            <label for="photoFile">Upload a Custom Roster Photo</label>
+                            <div class="profile-upload-row">
+                                <input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp">
+                                <button type="button" class="back-link" id="uploadPhotoBtn">📷 UPLOAD PHOTO</button>
+                            </div>
+                            <div class="form-hint">
+                                JPG, PNG, or WebP up to 10 MB. Resized automatically with EXIF metadata stripped, and reviewed by an officer before going live.
+                            </div>
+                            <div class="profile-result" id="photoUploadResult" role="status" aria-live="polite" hidden>
+                                <span id="photoUploadResultText"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="saveProfile">💾 SAVE PROFILE</button>
+
+                    <div class="profile-result" id="saveResult" role="status" aria-live="polite" hidden>
+                        <span id="saveResultText"></span>
+                    </div>
+                </form>
+
+                <div class="form-fieldset profile-email-section" id="emailChangeSection">
+                    <div class="form-legend">✉️ LOGIN EMAIL</div>
+                    <p class="profile-readonly-note">
+                        Current login email: <strong id="currentEmailDisplay"></strong>. Changing it requires verifying a 6-digit code sent to the new address.
+                    </p>
+
+                    <form id="emailChangeStartForm" novalidate>
+                        <div class="form-row">
+                            <label for="newEmail">New email address</label>
+                            <input type="email" id="newEmail" required maxlength="254" placeholder="new@example.com" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false">
+                            <div class="form-hint">Your membership email stays the same until u verify the code sent to this address.</div>
+                        </div>
+                        <button type="submit" class="back-link" id="sendEmailChangeCode">📨 SEND VERIFICATION CODE</button>
+                    </form>
+
+                    <form id="emailChangeVerifyForm" novalidate hidden>
+                        <div class="form-row">
+                            <label for="emailChangeCode">6-digit code sent to <strong id="emailChangeTarget"></strong></label>
+                            <input type="text" id="emailChangeCode" required maxlength="12" placeholder="123456" autocomplete="one-time-code" inputmode="numeric" spellcheck="false">
+                            <div class="form-hint">Codes expire in 10 minutes.</div>
+                        </div>
+                        <div class="profile-inline-actions">
+                            <button type="submit" class="back-link" id="verifyEmailChange">✅ VERIFY &amp; UPDATE EMAIL</button>
+                            <button type="button" class="back-link" id="cancelEmailChange">CANCEL</button>
+                        </div>
+                    </form>
+
+                    <div class="profile-result" id="emailChangeResult" role="status" aria-live="polite" hidden>
+                        <span id="emailChangeResultText"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-text">© 2024 BRASS KNUCKLE GANG | All Rights Reserved | 73 de BKG 🤜</div>
+        <div class="footer-links">
+            <a href="recruit.html">RECRUIT</a>
+            <a href="index.html#roster">ROSTER</a>
+            <a href="https://discord.gg/wDs5dth22k" target="_blank" rel="noopener">DISCORD</a>
+            <a href="index.html#home">TOP</a>
+        </div>
+    </footer>
+
+    <script src="assets/profile-core.js"></script>
+    <script src="assets/profile.js"></script>
+</body>
+</html>
