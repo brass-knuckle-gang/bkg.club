@@ -91,6 +91,60 @@
         return { grid: grid, status: info.status, owners: info.owners, rows: rows, worked: info.worked,
             title: info.owners.some(function (call) { return standings.turf.holders.indexOf(call) >= 0; }) };
     }
+    /**
+     * How hard a grid is being pressed. "tied" is a contested grid. "close" is
+     * a grid whose holder leads a rival by a single sub-grid, so one more
+     * sub-grid for the rival ties it. Anything else is "safe". The feed only
+     * says how many sub-grids each op holds in a grid, so this is as fine as
+     * the warning can get.
+     */
+    function gridRisk(standings, grid) {
+        var view = gridView(standings, grid);
+        if (!view) return null;
+        var top = view.rows.length ? view.rows[0].held : 0;
+        var chasers = view.rows.filter(function (row) { return view.owners.indexOf(row.call) < 0 && row.held === top - 1 && row.held > 0; })
+            .map(function (row) { return row.call; });
+        var kind = view.status === 'contested' ? 'tied' : chasers.length ? 'close' : 'safe';
+        return { grid: grid, kind: kind, owners: view.owners, chasers: chasers };
+    }
+    /** Every grid that is tied or one sub-grid from tied: tied first, then by name. */
+    function hotZones(standings) {
+        return Object.keys(standings.turf.grids).sort().map(function (grid) { return gridRisk(standings, grid); })
+            .filter(function (risk) { return risk.kind !== 'safe'; })
+            .sort(function (a, b) { return (a.kind === 'tied' ? 0 : 1) - (b.kind === 'tied' ? 0 : 1) || (a.grid < b.grid ? -1 : 1); });
+    }
+    /** For one member: the turf they need to defend and the grids they are one sub-grid from tying. */
+    function memberWatch(standings, input) {
+        var call = normCall(input);
+        var defend = [], reach = [];
+        hotZones(standings).forEach(function (risk) {
+            if (risk.owners.indexOf(call) >= 0) {
+                defend.push({ grid: risk.grid, kind: risk.kind,
+                    rivals: risk.kind === 'tied' ? risk.owners.filter(function (c) { return c !== call; }) : risk.chasers });
+            } else if (risk.chasers.indexOf(call) >= 0) {
+                reach.push({ grid: risk.grid, owners: risk.owners });
+            }
+        });
+        return { defend: defend, reach: reach };
+    }
+    /**
+     * Whether the title is within one grid of changing hands. It takes a
+     * strictly bigger turf to take it, so a challenger level with the holder
+     * needs one more grid and a challenger one grid back needs two.
+     */
+    function titleRisk(standings) {
+        var holders = standings.turf.holders;
+        if (!holders.length) return null;
+        var held = standings.turf.sizes[holders[0]] || 0;
+        var best = 0, challengers = [];
+        Object.keys(standings.turf.sizes).sort().forEach(function (call) {
+            if (holders.indexOf(call) >= 0) return;
+            var size = standings.turf.sizes[call];
+            if (size > best) { best = size; challengers = [call]; } else if (size === best) challengers.push(call);
+        });
+        var gap = held - best;
+        return challengers.length && gap <= 1 ? { gap: gap, challengers: challengers } : null;
+    }
     function normCall(value) {
         return String(value == null ? '' : value).toUpperCase().replace(/[^A-Z0-9]/g, '');
     }
@@ -177,7 +231,7 @@
         return /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(trimmed) ? trimmed + '/v1/standings' : '';
     }
     var api = { read: read, gridBounds: gridBounds, callColor: callColor, turfBoard: turfBoard, gridView: gridView,
-        normCall: normCall, memberTurf: memberTurf, awardBoards: awardBoards, memberAwards: memberAwards,
+        normCall: normCall, memberTurf: memberTurf, gridRisk: gridRisk, hotZones: hotZones, memberWatch: memberWatch, titleRisk: titleRisk, awardBoards: awardBoards, memberAwards: memberAwards,
         day: day, names: names, titleStory: titleStory, feedUrl: feedUrl };
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.BkgStandings = api;

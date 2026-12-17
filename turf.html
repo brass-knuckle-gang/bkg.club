@@ -20,7 +20,15 @@
         .turf-belt-holder { font-family:'Bangers',cursive; font-size:2rem; letter-spacing:2px; color:#fff; overflow-wrap:anywhere; }
         .turf-belt-note { font-family:'Special Elite',monospace; font-size:.85rem; color:var(--lime); margin-top:4px; }
         .turf-status { max-width:900px; margin:0 auto 18px; text-align:center; font-family:'Special Elite',monospace; color:var(--lime); border:2px dashed var(--brass-dark); padding:12px; background:rgba(0,0,0,.8); }
-        .turf-status[hidden], #turfLive[hidden], #turfMapWrap[hidden], #moreBoard[hidden] { display:none; }
+        .turf-status[hidden], #turfLive[hidden], #turfMapWrap[hidden], #moreBoard[hidden], #moreHot[hidden], .turf-belt-risk[hidden] { display:none; }
+        .turf-belt-risk { font-family:'Special Elite',monospace; font-size:.9rem; color:#fff; background:var(--hot-pink); display:inline-block; padding:4px 10px; margin-top:10px; }
+        .turf-legend .l-hot { background:hsl(200,75%,55%); border:2px dashed var(--hot-pink); }
+        .turf-legend span { text-align:center; }
+        .hot-sub { font-family:'Special Elite',monospace; font-size:.8rem; color:#bbb; text-align:center; margin-bottom:6px; }
+        .watch { margin-top:8px; }
+        .watch b { color:var(--hot-pink); font-weight:inherit; }
+        .watch.reach b { color:var(--lime); }
+        .turf-pop .warn { color:#c2185b; margin-top:4px; }
         .lookup { max-width:900px; margin:0 auto 18px; border:3px solid var(--brass); background:rgba(0,0,0,.8); padding:16px; }
         .lookup h3 { font-family:'Bangers',cursive; color:var(--brass-light); font-size:1.5rem; letter-spacing:1px; margin-bottom:10px; }
         .lookup-line { display:flex; gap:6px; }
@@ -112,6 +120,7 @@
                 <div class="turf-belt-motto">King Kong Ain't Got S(not) On Me</div>
                 <div class="turf-belt-holder" id="beltHolder"></div>
                 <div class="turf-belt-note" id="beltNote"></div>
+                <div class="turf-belt-risk" id="beltRisk" hidden></div>
             </div>
 
             <div class="lookup">
@@ -129,6 +138,7 @@
                     <span><i class="l-owned"></i>Held by one op (each op gets a color)</span>
                     <span><i class="l-contested"></i>Contested: tied, both claim it</span>
                     <span><i class="l-title"></i>The title holder's turf</span>
+                    <span><i class="l-hot"></i>Under pressure: a rival is 1 sub-grid back</span>
                 </div>
             </div>
 
@@ -136,6 +146,13 @@
                 <div class="kingpins-title">🏆 BIGGEST TURF 🏆</div>
                 <div id="boardList"></div>
                 <button type="button" class="back-link turf-more" id="moreBoard" hidden>SHOW THE WHOLE BOARD</button>
+            </div>
+
+            <div class="kingpins">
+                <div class="kingpins-title">🔥 HOT ZONES 🔥</div>
+                <div class="hot-sub">Grids that are tied, or one sub-grid from it. Defend 'em or take 'em.</div>
+                <div id="hotList"></div>
+                <button type="button" class="back-link turf-more" id="moreHot" hidden>SHOW ALL THE HOT ZONES</button>
             </div>
 
             <div class="kingpins">

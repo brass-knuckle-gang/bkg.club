@@ -11,7 +11,7 @@ const feed = () => ({
         sizes: { N9HO: 3, KI7QCF: 2, N1RWJ: 2, K5MME: 1 },
         grids: {
             EM63: { status: 'owned', owners: ['N9HO'], held: { N9HO: 4, K5MME: 1 }, worked: 5 },
-            EM64: { status: 'owned', owners: ['N9HO'], held: { N9HO: 2 }, worked: 2 },
+            EM64: { status: 'owned', owners: ['N9HO'], held: { N9HO: 2, N1RWJ: 1 }, worked: 3 },
             EM73: { status: 'contested', owners: ['N9HO', 'K5MME'], held: { N9HO: 1, K5MME: 1 }, worked: 2 },
             DN40: { status: 'owned', owners: ['KI7QCF'], held: { KI7QCF: 3 }, worked: 3 },
             DN41: { status: 'contested', owners: ['N1RWJ', 'KI7QCF'], held: { KI7QCF: 1, N1RWJ: 1 }, worked: 2 },
@@ -102,6 +102,37 @@ test('colours are steady per callsign and the feed address is only built from a 
     assert.equal(rules.names([]), 'NOBODY');
     assert.equal(rules.names(['N9HO', 'KI7QCF']), 'N9HO + KI7QCF');
     assert.equal(rules.day('2026-12-10T02:14:00.000Z'), '2026-12-10 02:14z');
+});
+
+test('grids one sub-grid from a tie are flagged for the holder and the chaser', () => {
+    const s = rules.read(feed());
+    // N9HO leads K5MME 4 to 1 in EM63: nothing to worry about.
+    assert.deepEqual(rules.gridRisk(s, 'EM63'), { grid: 'EM63', kind: 'safe', owners: ['N9HO'], chasers: [] });
+    // N9HO leads N1RWJ 2 to 1 in EM64: one more sub-grid for N1RWJ ties it.
+    assert.deepEqual(rules.gridRisk(s, 'EM64'), { grid: 'EM64', kind: 'close', owners: ['N9HO'], chasers: ['N1RWJ'] });
+    assert.deepEqual(rules.gridRisk(s, 'EM73'), { grid: 'EM73', kind: 'tied', owners: ['K5MME', 'N9HO'], chasers: [] });
+    // A grid held alone is safe however thinly it is held.
+    assert.equal(rules.gridRisk(s, 'FN42').kind, 'safe');
+    assert.equal(rules.gridRisk(s, 'ZZ00'), null);
+    assert.deepEqual(rules.hotZones(s).map((r) => [r.grid, r.kind]), [['DN41', 'tied'], ['EM73', 'tied'], ['EM64', 'close']]);
+    assert.deepEqual(rules.memberWatch(s, 'n9ho'), {
+        defend: [{ grid: 'EM73', kind: 'tied', rivals: ['K5MME'] }, { grid: 'EM64', kind: 'close', rivals: ['N1RWJ'] }], reach: [] });
+    assert.deepEqual(rules.memberWatch(s, 'N1RWJ'), {
+        defend: [{ grid: 'DN41', kind: 'tied', rivals: ['KI7QCF'] }], reach: [{ grid: 'EM64', owners: ['N9HO'] }] });
+    assert.deepEqual(rules.memberWatch(s, 'W1AW'), { defend: [], reach: [] });
+});
+
+test('the title is flagged only when a challenger is level or one grid back', () => {
+    const s = rules.read(feed());
+    assert.deepEqual(rules.titleRisk(s), { gap: 1, challengers: ['KI7QCF', 'N1RWJ'] });
+    s.turf.sizes.KI7QCF = 3;
+    assert.deepEqual(rules.titleRisk(s), { gap: 0, challengers: ['KI7QCF'] });
+    s.turf.sizes = { N9HO: 5, KI7QCF: 3 };
+    assert.equal(rules.titleRisk(s), null);
+    s.turf.sizes = { N9HO: 5 };
+    assert.equal(rules.titleRisk(s), null);
+    s.turf.holders = [];
+    assert.equal(rules.titleRisk(s), null);
 });
 
 test('title changes read as what happened', () => {
