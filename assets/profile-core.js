@@ -2,6 +2,8 @@
 (function (root) {
     'use strict';
     var SESSION_KEY = 'bkg-member-session-v1';
+    var MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+    var ALLOWED_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
     var MESSAGES = {
         invalid_request: 'That didn\'t look right. Check ur entries and try again.',
         invalid_code: 'Wrong or expired code. Check the newest email, or get a fresh code.',
@@ -11,13 +13,22 @@
         origin_not_allowed: 'This page isn\'t allowed to talk to the member server yet.',
         version_conflict: 'Ur profile changed somewhere else. Reload it and try saving again.',
         validation_error: 'Check the highlighted fields and try again.',
+        email_in_use: 'That email address is already linked to another BKG membership.',
+        photo_upload_unavailable: 'Photo uploads aren\'t turned on yet. Check back soon.',
+        payload_too_large: 'That file or request is too large. Photos must be 10 MB or smaller.',
         not_found: 'We couldn\'t find ur membership record.',
         network: 'Couldn\'t reach the member server. Check ur connection and try again.'
     };
+    var PASSTHROUGH_CODES = {
+        validation_error: true,
+        version_conflict: true,
+        invalid_request: true,
+        email_in_use: true,
+        photo_upload_unavailable: true
+    };
 
     function message(code, serverMessage) {
-        if (code === 'validation_error' && serverMessage) return String(serverMessage);
-        if (code === 'version_conflict' && serverMessage) return String(serverMessage);
+        if (PASSTHROUGH_CODES[code] && serverMessage) return String(serverMessage);
         return MESSAGES[code] || 'Something broke on our end. Try again in a bit.';
     }
 
@@ -54,14 +65,36 @@
         return !stored || Date.parse(stored.expiresAt) <= now.getTime();
     }
 
+    function normalizeName(value) {
+        return String(value || '').trim().replace(/\s+/g, ' ');
+    }
+
+    function isVerifiedQrzName(profile, value) {
+        var normalized = normalizeName(value);
+        if (!normalized || !profile || !Array.isArray(profile.qrzNameOptions)) return false;
+        return profile.qrzNameOptions.indexOf(normalized) !== -1;
+    }
+
     function normalizeGrid(value) {
         var text = String(value || '').trim().toUpperCase();
         if (!text) return '';
         return /^[A-R]{2}[0-9]{2}(?:[A-X]{2}(?:[0-9]{2})?)?$/.test(text) ? text.slice(0, 6) : null;
     }
 
+    function validatePhotoFile(file) {
+        if (!file) return 'Choose an image file to upload.';
+        var size = typeof file.size === 'number' ? file.size : 0;
+        if (size <= 0) return 'That image file looks empty.';
+        if (size > MAX_PHOTO_BYTES) return 'Photos must be 10 MB or smaller.';
+        var type = typeof file.type === 'string' ? file.type.trim().toLowerCase() : '';
+        if (type && ALLOWED_PHOTO_TYPES.indexOf(type) === -1) {
+            return 'Use a JPG, PNG, WebP, or GIF image.';
+        }
+        return '';
+    }
+
     function buildPatch(profile, form) {
-        var name = String(form.name || '').trim();
+        var name = normalizeName(form.name);
         if (!name || name.length > 120) {
             return { error: 'Enter ur display name (1–120 characters).' };
         }
@@ -90,41 +123,65 @@
             publicationVersion: profile.publicationVersion
         };
         var changed = false;
+        var immediateChanged = false;
 
         if (name !== profile.name) {
             patch.name = name;
             changed = true;
+            if (isVerifiedQrzName(profile, name)) immediateChanged = true;
         }
         if (qth !== profile.qth) {
             patch.qth = qth;
             changed = true;
+            immediateChanged = true;
         }
         if (mapMode !== profile.map.mode) {
             patch.mapMode = mapMode;
             if (mapMode === 'manual') patch.grid = grid;
             changed = true;
+            immediateChanged = true;
         } else if (mapMode === 'manual' && grid !== (profile.map.manualGrid || '')) {
             patch.mapMode = 'manual';
             patch.grid = grid;
             changed = true;
+            immediateChanged = true;
         }
         if (photoMode !== 'keep-manual' && photoMode !== profile.photo.mode) {
             patch.photoMode = photoMode;
             changed = true;
+            immediateChanged = true;
         }
 
-        return { patch: patch, changed: changed, error: '' };
+        return { patch: patch, changed: changed, immediateChanged: immediateChanged, error: '' };
+    }
+
+    function saveSummary(queued, immediateChanged) {
+        var list = Array.isArray(queued) ? queued : [];
+        var hasQueuedName = list.indexOf('name') !== -1;
+        if (hasQueuedName && immediateChanged) {
+            return 'Saved!! Immediate changes appear on the roster & map within ~5 minutes. Ur custom display name was queued for officer review.';
+        }
+        if (hasQueuedName) {
+            return 'Custom display name submitted for officer review!! Ur current roster name stays live until it\'s approved.';
+        }
+        return 'Saved!! Changes appear on the public roster and map within about 5 minutes.';
     }
 
     var api = {
         SESSION_KEY: SESSION_KEY,
+        MAX_PHOTO_BYTES: MAX_PHOTO_BYTES,
+        ALLOWED_PHOTO_TYPES: ALLOWED_PHOTO_TYPES,
         message: message,
         email: email,
         code: code,
         session: session,
         expired: expired,
+        normalizeName: normalizeName,
+        isVerifiedQrzName: isVerifiedQrzName,
         normalizeGrid: normalizeGrid,
-        buildPatch: buildPatch
+        validatePhotoFile: validatePhotoFile,
+        buildPatch: buildPatch,
+        saveSummary: saveSummary
     };
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.BkgProfile = api;
