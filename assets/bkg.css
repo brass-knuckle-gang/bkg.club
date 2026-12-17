@@ -1616,3 +1616,32 @@ body {
     .confirm-summary { grid-template-columns: minmax(0, 1fr); gap: 4px; }
     .confirm-summary dd { margin-bottom: 10px; }
 }
+
+/* ============================================================
+   LOG DROP (logs.html)
+   ============================================================ */
+.recruit-form[hidden], #closedNote[hidden], .log-result[hidden] { display: none !important; }
+#closedNote { max-width: 640px; margin: 0 auto 18px; border-color: var(--hot-pink); text-align: center; }
+#closedNote a, .recruit-form .form-hint a { color: var(--brass-light); }
+.log-who { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+.log-who-name { font-family: 'Bangers', cursive; font-size: 1.6rem; letter-spacing: 1px; color: var(--brass-light); text-shadow: 2px 2px 0 var(--blood-red); overflow-wrap: anywhere; }
+.log-who-name:focus, .log-result-title:focus, .recruit-form .form-legend:focus { outline: none; }
+.log-who .back-link { margin: 0; font-size: 0.9rem; }
+.recruit-form input[type="file"] { color: var(--brass-light); font-size: 0.85rem; }
+.recruit-form #changeEmail { display: block; width: 100%; text-align: center; }
+.log-result { border: 3px ridge var(--lime); background: #001a00; padding: 14px; margin-top: 18px; }
+.log-result.log-result-bad { border-color: var(--hot-pink); background: #1a000d; }
+.log-result-title { font-family: 'Bangers', cursive; font-size: 1.6rem; letter-spacing: 1px; color: var(--lime); text-align: center; }
+.log-result-bad .log-result-title { color: var(--hot-pink); }
+.log-result-lead { font-family: 'Special Elite', monospace; font-size: 0.85rem; color: #ddd; text-align: center; margin: 6px 0 4px; line-height: 1.5; }
+#logbook { margin-top: 22px; }
+.log-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.log-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px 0; border-top: 1px dashed #444; font-family: 'Special Elite', monospace; font-size: 0.85rem; }
+.log-row:first-child { border-top: 0; }
+.log-main { color: #fff; overflow-wrap: anywhere; }
+.log-main strong { color: var(--brass-light); }
+.log-why { color: var(--lime); flex: 1 1 140px; overflow-wrap: anywhere; }
+.log-result-bad .log-why, .log-result .log-why { color: var(--brass-light); }
+.log-del { font-family: 'Bangers', cursive; font-size: 0.85rem; letter-spacing: 1px; color: #fff; background: #333; border: 2px outset #777; padding: 6px 10px; min-height: 36px; }
+.log-del.armed { background: var(--blood-red); border-color: var(--brass-light); color: var(--brass-light); }
+.log-del:disabled { opacity: 0.5; }
