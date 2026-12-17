@@ -142,6 +142,31 @@
         </section>
 
         <div class="form-error" id="formError" role="alert"></div>
+
+        <details class="log-help">
+            <summary>🧰 HOW 2 GET UR LOG READY</summary>
+            <div class="log-help-body">
+                <p><strong>Get these 4 things right, in any logger:</strong></p>
+                <ol>
+                    <li><strong>Ur own grid, 6 characters.</strong> Set it in ur logger's station or location settings (like <code>EM63ab</code>, not <code>EM63</code>). Change it when u move.</li>
+                    <li><strong>Their grid, 6 characters.</strong> Type in the grid u copied on the air. Most loggers fill in a 4-character grid from a callsign lookup, and that one gets turned away.</li>
+                    <li><strong>Mode CW, band 2m.</strong> Sideband, FM and anything thru a repeater don't count.</li>
+                    <li><strong>4 Turf Wars: the grids u traded.</strong> Put the grid u <em>sent</em> in the sent-exchange box and the grid u <em>got</em> in the received-exchange box. In the file those are <code>STX_STRING</code> and <code>SRX_STRING</code>. No traded grids, no turf, but the QSO still counts 4 awards.</li>
+                </ol>
+                <p><strong>Satellite QSOs</strong> also need the propagation mode set to satellite, the bird's name, and both bands (2m and 70cm).</p>
+                <p><strong>Where the export button lives:</strong></p>
+                <ul>
+                    <li><strong>Carrier Wave:</strong> use the BKG log type (version 1.107.0 or newer). It asks for both 6-character grids. Export the log as ADIF.</li>
+                    <li><strong>Ham2K PoLo:</strong> use the <em>Full ADIF Export</em>. The POTA, SOTA and WWFF exports are trimmed down for those programs.</li>
+                    <li><strong>HAMRS:</strong> on the logbook list, hit the gear next to the logbook, then <em>Export ADI</em>.</li>
+                    <li><strong>N3FJP Amateur Contact Log:</strong> <em>File &gt; Export ADIF</em>.</li>
+                    <li><strong>Log4OM 2:</strong> <em>File &gt; Export ADIF</em>.</li>
+                    <li><strong>Wavelog:</strong> user menu, <em>ADIF Import / Export</em>, then the <em>ADIF Export</em> tab.</li>
+                    <li><strong>QRZ Logbook:</strong> <em>Settings</em>, then <em>Export</em> under "ADIF Import/Export". QRZ only offers this to subscribers.</li>
+                </ul>
+                <p><strong>Got turned away?</strong> Each rejected QSO comes back with the reason. Fix it in ur logger, export again and send the whole file back in. The good ones never count twice.</p>
+            </div>
+        </details>
     </main>
 
     <footer class="footer">

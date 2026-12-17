@@ -1645,3 +1645,13 @@ body {
 .log-del { font-family: 'Bangers', cursive; font-size: 0.85rem; letter-spacing: 1px; color: #fff; background: #333; border: 2px outset #777; padding: 6px 10px; min-height: 36px; }
 .log-del.armed { background: var(--blood-red); border-color: var(--brass-light); color: var(--brass-light); }
 .log-del:disabled { opacity: 0.5; }
+.log-help { max-width: 640px; margin: 22px auto 0; background: #000; border: 2px solid var(--brass-dark); font-family: 'Special Elite', monospace; color: #ccc; }
+.log-help summary { font-family: 'Bangers', cursive; font-size: 1.3rem; letter-spacing: 1px; color: var(--brass-light); padding: 12px 14px; list-style-position: inside; }
+.log-help[open] summary { border-bottom: 2px dashed var(--brass-dark); }
+.log-help-body { padding: 12px 14px 4px; font-size: 0.85rem; line-height: 1.55; }
+.log-help-body p { margin-bottom: 10px; }
+.log-help-body ol, .log-help-body ul { margin: 0 0 12px 20px; }
+.log-help-body li { margin-bottom: 7px; }
+.log-help-body strong { color: var(--brass-light); }
+.log-help-body em { color: var(--lime); font-style: normal; }
+.log-help-body code { color: var(--lime); background: #111; padding: 0 3px; overflow-wrap: anywhere; }

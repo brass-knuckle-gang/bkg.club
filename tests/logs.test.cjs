@@ -81,6 +81,10 @@ test('the page ships switched off, wires its scripts, and keeps codes out of bro
     assert.match(html, /inputmode="numeric"/);
     assert.ok(html.indexOf('assets/logs-core.js') < html.indexOf('assets/logs.js'));
     assert.doesNotMatch(html, /<form[^>]*method="get"/i);
+    // The help is plain page text: readable before sign-in and while the page is switched off.
+    const help = html.slice(html.indexOf('<details class="log-help">'), html.indexOf('</details>'));
+    for (const word of ['6 characters', 'STX_STRING', 'SRX_STRING', 'Full ADIF Export', 'Export ADI']) assert.ok(help.includes(word), word);
+    assert.doesNotMatch(help, /<a\b|<script/i);
     const script = fs.readFileSync(path.join(__dirname, '..', 'assets', 'logs.js'), 'utf8');
     assert.doesNotMatch(script, /innerHTML/);
     assert.doesNotMatch(script, /console\.log/);
