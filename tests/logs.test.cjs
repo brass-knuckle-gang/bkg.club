@@ -74,9 +74,14 @@ test('results and errors read plainly', () => {
     assert.match(rules.message('never-heard-of-it'), /Try again/);
 });
 
-test('the page ships switched off, wires its scripts, and keeps codes out of browser history', () => {
+test('the page stays unlisted, points at the member server, wires its scripts, and keeps codes out of browser history', () => {
     const html = fs.readFileSync(path.join(__dirname, '..', 'logs.html'), 'utf8');
-    assert.match(html, /<meta name="bkg-member-api" content="">/);
+    // Beta: reachable by address only. Search engines are told to skip it.
+    assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
+    assert.match(html, /<meta name="bkg-member-api" content="(https:\/\/[a-z0-9.-]+)?">/);
+    const profile = fs.readFileSync(path.join(__dirname, '..', 'profile.html'), 'utf8');
+    const address = (page) => /<meta name="bkg-member-api" content="([^"]*)">/.exec(page)[1];
+    assert.equal(address(html), address(profile), 'Log Drop and the profile page share one sign-in, so one server');
     assert.match(html, /autocomplete="one-time-code"/);
     assert.match(html, /inputmode="numeric"/);
     assert.ok(html.indexOf('assets/logs-core.js') < html.indexOf('assets/logs.js'));

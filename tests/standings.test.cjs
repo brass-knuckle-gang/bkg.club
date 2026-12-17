@@ -144,10 +144,12 @@ test('title changes read as what happened', () => {
     assert.equal(story(['N9HO'], []), 'The title went back up for grabs.');
 });
 
-test('both pages ship switched off and unlinked from the Log Drop', () => {
+test('both pages stay unlisted, read a valid server address, and do not link to the Log Drop', () => {
     for (const page of ['awards.html', 'turf.html']) {
         const html = fs.readFileSync(path.join(__dirname, '..', page), 'utf8');
-        assert.match(html, /<meta name="bkg-member-api" content="">/, page);
+        assert.match(html, /<meta name="robots" content="noindex, nofollow">/, page);
+        const address = /<meta name="bkg-member-api" content="([^"]*)">/.exec(html)[1];
+        assert.ok(address === '' || rules.feedUrl(address) === address + '/v1/standings', page);
         assert.ok(html.indexOf('assets/standings-core.js') > 0, page);
         assert.doesNotMatch(html, /logs\.html/, page);
     }
