@@ -13,8 +13,8 @@ from roster_input import parse_roster_json
 
 PUBLIC_FILES = (
     "index.html", "tree.html", "nearby.html", "outbreak.html",
-    "recruit.html", "profile.html", "clubs.html", "safety.html", "badges.html", "arcade.html", "memoriam.html", "CNAME", "favicon.svg",
-    "logo.jpg", "assets/bkg.css", "assets/profile.css", "assets/roster.css", "assets/roster.js", "assets/recruit-core.js", "assets/recruit.js", "assets/profile-core.js", "assets/profile.js", "assets/knockout-splash.png", "assets/sk-kq4sxr.jpg",
+    "recruit.html", "profile.html", "clubs.html", "safety.html", "badges.html", "arcade.html", "memoriam.html", "logs.html", "awards.html", "turf.html", "CNAME", "favicon.svg",
+    "logo.jpg", "assets/bkg.css", "assets/profile.css", "assets/roster.css", "assets/roster.js", "assets/recruit-core.js", "assets/recruit.js", "assets/profile-core.js", "assets/profile.js", "assets/logs-core.js", "assets/logs.js", "assets/standings-core.js", "assets/awards.js", "assets/turf.js", "assets/knockout-splash.png", "assets/sk-kq4sxr.jpg",
     "docs/mockups/mobile-readability.html",
 )
 PUBLIC_ROSTER_PATH = "data/v2/roster.json"

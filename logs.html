@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>~*~BKG LOG DROP~*~ Send In Ur Logs!!</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="bkg-member-api" content="https://bkg-member-api.cool-cake-fac1.workers.dev">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231a0a00' stroke='%23D4AF37' stroke-width='2'/%3E%3Crect x='5' y='20' width='22' height='6' rx='2' fill='%23D4AF37'/%3E%3Crect x='5' y='16' width='22' height='5' fill='%23D4AF37'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/bkg.css">
+</head>
+<body>
+    <div class="tiled-bg"></div>
+    <div class="grunge-overlay"></div>
+    <div class="floating-knuckle">🤜</div>
+    <div class="floating-knuckle">🤛</div>
+    <div class="floating-knuckle">🤜</div>
+    <div class="floating-knuckle">🤛</div>
+
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-area">
+                <div>
+                    <a href="index.html" class="logo-text"><span>BKG</span>.club</a>
+                    <div class="tagline">Get ur brass on the air!! ✨</div>
+                </div>
+            </div>
+            <nav class="nav-links">
+                <a href="index.html#home">HOME</a>
+                <a href="index.html#bylaws">BYLAWS</a>
+                <a href="index.html#join">JOIN</a>
+                <a href="index.html#roster">ROSTER</a>
+                <a href="index.html#map">MAP</a>
+                <a href="nearby.html">NEARBY</a>
+                <a href="tree.html">DOWNLINE</a>
+                <a href="recruit.html">RECRUIT</a>
+                <a href="logs.html" class="active">LOGS</a>
+                <a href="clubs.html">CLUBS</a>
+                <a href="safety.html">SAFETY</a>
+                <a href="outbreak.html">OUTBREAK</a>
+                <a href="badges.html">BADGES</a>
+                <a href="arcade.html">ARCADE</a>
+                <a href="memoriam.html">IN MEMORIAM</a>
+                <a href="https://programmer.bkg.club" target="_blank" rel="noopener">PROGRAMMER</a>
+                <a href="https://discord.gg/wDs5dth22k" target="_blank" rel="noopener">DISCORD</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="marquee-container">
+        <div class="marquee-text">
+            ★彡 SEND IN UR LOGS!! 彡★ 2 METER CW OR BUST!!! 彡★ CLAIM UR TURF!! 彡★ LINEAR BIRDS COUNT 2!! 彡★ 6-CHARACTER GRIDS OR IT DIDN'T HAPPEN!! 彡★
+        </div>
+    </div>
+
+    <main class="main-wrapper">
+        <a href="index.html" class="back-link">⟵ BACK 2 HQ</a>
+        <h2 class="section-title">LOG DROP</h2>
+        <div class="section-subtitle">🤜 Send in ur logs 4 awards + Turf Wars!! 🤜</div>
+
+        <div class="form-note">
+            <strong>HOW IT WORKS:</strong> Sign in with the email the gang has on file for u,
+            then upload an <strong>ADIF</strong> log (.adi) from any logger. Every QSO gets
+            checked on its own: the good ones count, the bad ones come back with a reason.
+            <br><br>
+            <strong>WHAT COUNTS:</strong> CW only. 2 meters, or CW thru a linear satellite.
+            Both ops gotta be BKG members. Both <strong>6-character grids</strong> gotta be in the log. 🤜📡
+        </div>
+
+        <div class="form-note" id="closedNote" hidden>
+            <strong>NOT OPEN YET!!</strong> The log drop is still getting wired up. Watch the
+            <a href="https://discord.gg/wDs5dth22k" target="_blank" rel="noopener">Discord</a> for the word.
+        </div>
+
+        <section class="recruit-form" id="signInPanel" aria-labelledby="signInHeading" hidden>
+            <form id="emailForm" novalidate>
+                <div class="form-fieldset">
+                    <div class="form-legend" id="signInHeading" tabindex="-1">🔑 SIGN IN</div>
+                    <div class="form-row">
+                        <label for="email">Your email <span class="req">*</span></label>
+                        <input type="email" id="email" required maxlength="254" placeholder="u@example.com" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false">
+                        <div class="form-hint">The one on ur BKG membership. We email u a 6-digit code. No password.</div>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn" id="sendCode">📨 SEND MY CODE</button>
+            </form>
+
+            <form id="codeForm" novalidate hidden>
+                <div class="form-fieldset">
+                    <div class="form-legend" id="codeHeading" tabindex="-1">📬 CHECK UR EMAIL</div>
+                    <div class="form-match" id="codeSentTo" role="status"></div>
+                    <div class="form-row">
+                        <label for="code">6-digit code <span class="req">*</span></label>
+                        <input type="text" id="code" required maxlength="11" placeholder="123456" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9 \-]*" spellcheck="false">
+                        <div class="form-hint">Good for 10 minutes. Nothing after a few minutes? Check spam, then make sure it's the email the gang has for u, or <a href="mailto:k7bkgang@gmail.com">ask the officers</a>.</div>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn" id="verifyCode">🤜 SIGN ME IN</button>
+                <button type="button" class="back-link" id="changeEmail">⟵ DIFFERENT EMAIL / NEW CODE</button>
+            </form>
+        </section>
+
+        <section class="recruit-form" id="memberPanel" aria-labelledby="whoHeading" hidden>
+            <div class="log-who">
+                <div class="log-who-name" id="whoHeading" tabindex="-1"></div>
+                <button type="button" class="back-link" id="signOut">SIGN OUT</button>
+            </div>
+
+            <form id="uploadForm" novalidate>
+                <div class="form-fieldset">
+                    <div class="form-legend">📡 DROP A LOG</div>
+                    <div class="form-row">
+                        <label for="logFile">ADIF file (.adi) <span class="req">*</span></label>
+                        <input type="file" id="logFile" required accept=".adi,.adif,.txt,text/plain">
+                        <div class="form-hint">Up to 2 MB and 2,000 QSOs per file. Sending the same QSO again just replaces it, so it never counts twice.</div>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn" id="uploadBtn">🤜 SEND IT IN!! 🤜</button>
+            </form>
+
+            <div class="log-result" id="uploadResult" role="status" aria-live="polite" hidden>
+                <h3 class="log-result-title" id="resultHeading" tabindex="-1"></h3>
+                <p class="log-result-lead" id="resultLead"></p>
+                <ul class="log-list" id="rejectList"></ul>
+            </div>
+
+            <div id="logbook" hidden>
+                <div class="form-fieldset">
+                    <div class="form-legend">📒 UR LOGBOOK</div>
+                    <div class="form-hint">What the gang has on file from ur uploads. Sent a bad one? Take it back out.</div>
+                    <ul class="log-list" id="recordList"></ul>
+                    <div class="form-match" id="recordEmpty" hidden>Nothing on file yet. Drop a log!!</div>
+                    <button type="button" class="back-link" id="moreRecords" hidden>SHOW MORE</button>
+                </div>
+                <div class="form-fieldset">
+                    <div class="form-legend">🗂️ UR UPLOADS</div>
+                    <ul class="log-list" id="uploadList"></ul>
+                </div>
+            </div>
+        </section>
+
+        <div class="form-error" id="formError" role="alert"></div>
+
+        <details class="log-help">
+            <summary>🧰 HOW 2 GET UR LOG READY</summary>
+            <div class="log-help-body">
+                <p><strong>Get these 4 things right, in any logger:</strong></p>
+                <ol>
+                    <li><strong>Ur own grid, 6 characters.</strong> Set it in ur logger's station or location settings (like <code>EM63ab</code>, not <code>EM63</code>). Change it when u move.</li>
+                    <li><strong>Their grid, 6 characters.</strong> Type in the grid u copied on the air. Most loggers fill in a 4-character grid from a callsign lookup, and that one gets turned away.</li>
+                    <li><strong>Mode CW, band 2m.</strong> Sideband, FM and anything thru a repeater don't count.</li>
+                    <li><strong>4 Turf Wars: the grids u traded.</strong> Put the grid u <em>sent</em> in the sent-exchange box and the grid u <em>got</em> in the received-exchange box. In the file those are <code>STX_STRING</code> and <code>SRX_STRING</code>. No traded grids, no turf, but the QSO still counts 4 awards.</li>
+                </ol>
+                <p><strong>Satellite QSOs</strong> also need the propagation mode set to satellite, the bird's name, and both bands (2m and 70cm).</p>
+                <p><strong>Where the export button lives:</strong></p>
+                <ul>
+                    <li><strong>Carrier Wave:</strong> use the BKG log type (version 1.107.0 or newer). It asks for both 6-character grids. Export the log as ADIF.</li>
+                    <li><strong>Ham2K PoLo:</strong> use the <em>Full ADIF Export</em>. The POTA, SOTA and WWFF exports are trimmed down for those programs.</li>
+                    <li><strong>HAMRS:</strong> on the logbook list, hit the gear next to the logbook, then <em>Export ADI</em>.</li>
+                    <li><strong>N3FJP Amateur Contact Log:</strong> <em>File &gt; Export ADIF</em>.</li>
+                    <li><strong>Log4OM 2:</strong> <em>File &gt; Export ADIF</em>.</li>
+                    <li><strong>Wavelog:</strong> user menu, <em>ADIF Import / Export</em>, then the <em>ADIF Export</em> tab.</li>
+                    <li><strong>QRZ Logbook:</strong> <em>Settings</em>, then <em>Export</em> under "ADIF Import/Export". QRZ only offers this to subscribers.</li>
+                </ul>
+                <p><strong>Got turned away?</strong> Each rejected QSO comes back with the reason. Fix it in ur logger, export again and send the whole file back in. The good ones never count twice.</p>
+            </div>
+        </details>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-text">© 2024 BRASS KNUCKLE GANG | All Rights Reserved | 73 de BKG 🤜</div>
+        <div class="footer-links">
+            <a href="recruit.html">RECRUIT</a>
+            <a href="index.html#roster">ROSTER</a>
+            <a href="https://discord.gg/wDs5dth22k" target="_blank" rel="noopener">DISCORD</a>
+            <a href="index.html#home">TOP</a>
+        </div>
+    </footer>
+
+    <script src="assets/logs-core.js"></script>
+    <script src="assets/logs.js"></script>
+</body>
+</html>
