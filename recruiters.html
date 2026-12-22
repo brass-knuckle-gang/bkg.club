@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top Recruiters · Brass Knuckle Gang</title>
+    <meta name="description" content="The Brass Knuckle Gang's top recruiters: this year's race, every past year's top 10, and the all-time list.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231a0a00' stroke='%23D4AF37' stroke-width='2'/%3E%3Crect x='5' y='20' width='22' height='6' rx='2' fill='%23D4AF37'/%3E%3Crect x='5' y='16' width='22' height='5' fill='%23D4AF37'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Comic+Neue:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/bkg.css">
+    <style>
+        .rb-intro {
+            max-width: 760px; margin: 0 auto 24px; text-align: center; color: #ddd;
+            font-family: 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', cursive; font-size: 1rem; line-height: 1.5;
+        }
+        .rb-intro a, .rb-rules a { color: var(--brass-light); }
+        .rb-grid { display: grid; gap: 28px; max-width: 1100px; margin: 0 auto; align-items: start; }
+        .rb-col { display: grid; gap: 28px; min-width: 0; }
+        .rb-grid .kingpins { margin: 0; }
+        @media (min-width: 900px) { .rb-grid { grid-template-columns: 1fr 1fr; } }
+        .rb-sub {
+            text-align: center; font-family: 'Special Elite', monospace; font-size: 0.8rem;
+            color: #cbb873; margin-bottom: 12px;
+        }
+        .rb-live { border-color: var(--lime); box-shadow: 0 0 25px rgba(57, 255, 20, 0.25); }
+        .rb-who { flex: 1; min-width: 0; font-family: 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', cursive; font-size: 0.9rem; color: #bbb; }
+        .rb-who small { color: #8d8468; font-family: 'Special Elite', monospace; font-size: 0.72rem; white-space: nowrap; }
+        .rb-empty { justify-content: center; text-align: center; padding: 18px 8px; }
+        .rb-empty .kingpin-name { color: #ddd; font-size: 1rem; }
+        .rb-rules {
+            max-width: 760px; margin: 30px auto; padding: 14px 18px; border: 2px dashed var(--brass-dark);
+            font-family: 'Special Elite', 'Courier New', monospace; font-size: 0.85rem; line-height: 1.7; color: #cfc8b0;
+        }
+        .rb-rules strong { color: var(--brass-light); }
+        @media (max-width: 600px) {
+            .rb-grid .kingpins { padding: 14px 10px; }
+            .rb-grid .kingpin-row { flex-wrap: nowrap; gap: 8px; padding: 7px 2px; }
+            .rb-grid .kingpin-rank { width: 30px; flex: none; }
+            .rb-grid .kingpin-call { flex: none; }
+            .rb-grid .kingpin-count { flex: none; padding: 2px 6px; }
+            .rb-who { line-height: 1.2; overflow-wrap: anywhere; }
+            .rb-who small { display: block; }
+        }
+    </style>
+</head>
+<body>
+    <div class="tiled-bg"></div>
+    <div class="grunge-overlay"></div>
+
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-area">
+                <div>
+                    <a href="index.html" class="logo-text"><span>BKG</span>.club</a>
+                    <div class="tagline">Get ur brass on the air!! ✨</div>
+                </div>
+            </div>
+            <nav class="nav-links">
+                <a href="index.html#home">HOME</a>
+                <a href="index.html#bylaws">BYLAWS</a>
+                <a href="index.html#join">JOIN</a>
+                <a href="index.html#roster">ROSTER</a>
+                <a href="index.html#map">MAP</a>
+                <a href="nearby.html">NEARBY</a>
+                <a href="tree.html">DOWNLINE</a>
+                <a href="recruiters.html" class="active">RECRUITERS</a>
+                <a href="recruit.html">RECRUIT</a>
+                <a href="clubs.html">CLUBS</a>
+                <a href="safety.html">SAFETY</a>
+                <a href="outbreak.html">OUTBREAK</a>
+                <a href="badges.html">BADGES</a>
+                <a href="arcade.html">ARCADE</a>
+                <a href="memoriam.html">IN MEMORIAM</a>
+                <a href="https://programmer.bkg.club" target="_blank" rel="noopener">PROGRAMMER</a>
+                <a href="https://discord.gg/wDs5dth22k" target="_blank" rel="noopener">DISCORD</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="marquee-container">
+        <div class="marquee-text">
+            ★彡 WHO POUNDED THE MOST BRASS INTO THE GANG?? 彡★ NEW YEAR, EVERYBODY BACK 2 ZERO!! 彡★ THE ALL-TIME LIST NEVER FORGETS!! 彡★ 2 METER CW OR BUST!!! 彡★
+        </div>
+    </div>
+
+    <main class="main-wrapper">
+        <a href="index.html" class="back-link">⟵ BACK 2 HQ</a>
+        <h2 class="section-title">TOP RECRUITERS</h2>
+        <div class="section-subtitle">🤜 Who jumped in the most new blood?? 🤜</div>
+        <div class="rb-intro">
+            One board per year, plus the list that never resets. Want on it?
+            <a href="recruit.html">Jump somebody in!!</a>
+        </div>
+
+        <!-- Boards are built from the roster by scripts/build-roster.py. Do not edit between the markers. -->
+        <!-- RECRUITER_BOARDS:START --><!-- RECRUITER_BOARDS:END -->
+
+        <div class="rb-rules">
+            <strong>HOW IT WORKS:</strong><br>
+            ▸ A recruit counts in the year of the Jump In QSO (UTC date).<br>
+            ▸ Every January 1 the yearly board starts over with everybody at zero.<br>
+            ▸ The top 10 of each finished year stays up here for good.<br>
+            ▸ Tied? The bigger <a href="tree.html">downline</a> wins.<br>
+            ▸ The all-time list counts every recruit since day one.
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-text">© 2024 BRASS KNUCKLE GANG | All Rights Reserved | 73 de BKG 🤜</div>
+        <div class="footer-links">
+            <a href="clubs.html">CLUBS</a>
+            <a href="index.html#roster">ROSTER</a>
+            <a href="https://discord.gg/wDs5dth22k" target="_blank" rel="noopener">DISCORD</a>
+            <a href="index.html#home">TOP</a>
+        </div>
+    </footer>
+</body>
+</html>
