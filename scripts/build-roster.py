@@ -8,6 +8,7 @@ Ham2K PoLo callsign notes file (auto-generated, not manually edited).
 
 tree.html, nearby.html and outbreak.html each get a JSON payload injected
 between their own START/END markers (downline, geo, and outbreak data).
+recruiters.html gets its yearly and all-time boards the same way.
 """
 
 import argparse
@@ -21,6 +22,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from roster_assets import annotate_public_assets, encode_roster_thumbnail, roster_thumbnail_path
+from recruiter_boards import compute_boards
 from roster_input import parse_roster_json, read_roster_json
 from site_contract import GAME_DIR, PUBLIC_FILES, PUBLIC_ROSTER_PATH, ROSTER_START, validate_dist
 
@@ -29,6 +31,7 @@ INDEX_PATH = REPO_ROOT / "index.html"
 TREE_PATH = REPO_ROOT / "tree.html"
 NEARBY_PATH = REPO_ROOT / "nearby.html"
 OUTBREAK_PATH = REPO_ROOT / "outbreak.html"
+RECRUITERS_PATH = REPO_ROOT / "recruiters.html"
 NEW_BADGE_LIMIT = 3  # last N members get the "NEW!!" badge
 
 # Silent keys: callsign -> badge label. Website display only (approved by the
@@ -661,6 +664,93 @@ def update_outbreak(members: list[dict], output_dir: Path) -> None:
     (output_dir / "outbreak.html").write_text(html, encoding="utf-8")
 
 
+RECRUITER_MEDALS = ("🥇", "🥈", "🥉")
+
+
+def current_season() -> int:
+    """The year whose recruiter board is still open (UTC, like the roster's QSO dates)."""
+    return datetime.now(timezone.utc).year
+
+
+def render_recruiter_board(board_id: str, title: str, sub: str, rows: list[dict], *,
+                           empty: str, live: bool = False) -> str:
+    lines = []
+    for rank, row in enumerate(rows, 1):
+        call = html_escape(row["call"])
+        recruits = f'{row["count"]} recruit' + ("" if row["count"] == 1 else "s")
+        lines.append(
+            f'                <div class="kingpin-row" data-board="{board_id}" data-call="{call}" data-count="{row["count"]}">'
+            f'<span class="kingpin-rank">{RECRUITER_MEDALS[rank - 1] if rank <= 3 else f"{rank}."}</span>'
+            f'<a class="kingpin-call" href="https://www.qrz.com/db/{call}" target="_blank" rel="noopener">{call}</a>'
+            f'<span class="rb-who">{html_escape(row["name"])} <small>BKG #{row["num"]:03d}</small></span>'
+            f'<span class="kingpin-count">{recruits}</span></div>'
+        )
+    if not lines:
+        lines.append(f'                <div class="kingpin-row rb-empty"><span class="kingpin-name">{empty}</span></div>')
+    return (
+        f'            <section class="kingpins{" rb-live" if live else ""}" id="board-{board_id}">\n'
+        f'                <div class="kingpins-title">{title}</div>\n'
+        f'                <div class="rb-sub">{sub}</div>\n'
+        + "\n".join(lines) + "\n            </section>"
+    )
+
+
+def render_recruiter_boards(members: list[dict], season: int) -> str:
+    """Server-rendered boards for recruiters.html: one per year (newest first) and all time."""
+    boards = compute_boards([
+        {
+            "call": m["callsign"], "name": m["name"], "num": m["number"],
+            "sponsor": m["sponsor_member"]["callsign"] if m.get("sponsor_member") else None,
+            "date": parse_join_date(m.get("join_date", "")),
+        }
+        for m in members
+    ], season)
+
+    def joined(n: int) -> str:
+        return f"{n:,} new member" + ("" if n == 1 else "s")
+
+    year_sections = []
+    for board in boards["years"]:
+        year, rows = board["year"], board["rows"]
+        if year == season:
+            year_sections.append(render_recruiter_board(
+                str(year), f"🔥 THE {year} RACE 🔥",
+                f"Still open!! {joined(board['recruits'])} jumped in so far. Back 2 zero on January 1.",
+                rows, live=True,
+                empty=f"Everybody's at ZERO!! First Jump In of {year} takes the lead.",
+            ))
+        else:
+            top = "TOP 10 " if len(rows) == 10 else "TOP "
+            year_sections.append(render_recruiter_board(
+                str(year), f"🏆 {top}RECRUITERS OF {year} 🏆",
+                f"In the books. {joined(board['recruits'])} jumped in that year.",
+                rows, empty="Nobody got jumped in that year.",
+            ))
+    all_time = render_recruiter_board(
+        "all", "👑 ALL-TIME KINGPINS 👑",
+        f"Never resets. {joined(boards['all_time']['recruits'])} jumped in since day one.",
+        boards["all_time"]["rows"], empty="No recruits on the books yet.",
+    )
+    return (
+        f'\n        <div class="rb-grid" data-season="{season}">\n'
+        '        <div class="rb-col">\n' + "\n".join(year_sections) + "\n        </div>\n"
+        '        <div class="rb-col">\n' + all_time + "\n        </div>\n"
+        "        </div>\n        "
+    )
+
+
+def update_recruiters(members: list[dict], output_dir: Path) -> None:
+    """Inject the yearly and all-time recruiter boards into the public build."""
+    html = RECRUITERS_PATH.read_text(encoding="utf-8")
+    html = replace_between(
+        html,
+        "<!-- RECRUITER_BOARDS:START -->",
+        "<!-- RECRUITER_BOARDS:END -->",
+        render_recruiter_boards(members, current_season()),
+    )
+    (output_dir / "recruiters.html").write_text(html, encoding="utf-8")
+
+
 US_STATE_NAMES = {
     "AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas",
     "CA": "California", "CO": "Colorado", "CT": "Connecticut", "DE": "Delaware",
@@ -825,6 +915,9 @@ def build(output_dir: Path, *, roster_json: Path | None = None,
 
     update_outbreak(members, output_dir)
     print(f"Updated {OUTBREAK_PATH.name}")
+
+    update_recruiters(members, output_dir)
+    print(f"Updated {RECRUITERS_PATH.name}")
 
     (output_dir / "members.txt").write_text(render_members_txt(members), encoding="utf-8")
     print("Wrote members.txt")

@@ -8,11 +8,12 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+from recruiter_boards import board_signature, compute_boards
 from roster_assets import ROSTER_THUMBNAIL_DIR, roster_thumbnail_path, verify_asset, verify_roster_thumbnail
 from roster_input import parse_roster_json
 
 PUBLIC_FILES = (
-    "index.html", "tree.html", "nearby.html", "outbreak.html",
+    "index.html", "tree.html", "nearby.html", "outbreak.html", "recruiters.html",
     "recruit.html", "profile.html", "clubs.html", "safety.html", "badges.html", "arcade.html", "memoriam.html", "logs.html", "awards.html", "turf.html", "CNAME", "favicon.svg",
     "logo.jpg", "assets/bkg.css", "assets/profile.css", "assets/roster.css", "assets/roster.js", "assets/recruit-core.js", "assets/recruit.js", "assets/profile-core.js", "assets/profile.js", "assets/logs-core.js", "assets/logs.js", "assets/standings-core.js", "assets/awards.js", "assets/turf.js", "assets/knockout-splash.png", "assets/sk-kq4sxr.jpg",
     "docs/mockups/mobile-readability.html",
@@ -198,6 +199,15 @@ def validate_dist(output_dir):
             require(call not in seen, "Sponsor cycle would hide downline members")
             seen.add(call)
             call = by_call[call]["sponsor"]
+
+    recruiters = block((output_dir / "recruiters.html").read_text(encoding="utf-8"),
+                       "<!-- RECRUITER_BOARDS:START -->", "<!-- RECRUITER_BOARDS:END -->")
+    season = re.search(r'class="rb-grid" data-season="(\d{4})"', recruiters)
+    require(season, "Missing recruiter board season")
+    shown = [(board, call, int(count)) for board, call, count in re.findall(
+        r'class="kingpin-row" data-board="([^"]+)" data-call="([^"]+)" data-count="(\d+)"', recruiters)]
+    require(shown == board_signature(compute_boards(outbreak, int(season[1]))),
+            "Recruiter boards differ from roster")
 
     require(isinstance(nearby, list), "Invalid nearby data")
     located = []

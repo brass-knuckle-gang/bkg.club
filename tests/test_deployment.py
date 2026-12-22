@@ -106,6 +106,7 @@ class PublicationBuildFixture(unittest.TestCase):
             "TREE_PATH": self.source / "tree.html",
             "NEARBY_PATH": self.source / "nearby.html",
             "OUTBREAK_PATH": self.source / "outbreak.html",
+            "RECRUITERS_PATH": self.source / "recruiters.html",
         }
         for name, value in paths.items():
             setattr(self.builder, name, value)
@@ -401,6 +402,11 @@ class DeploymentTests(PublicationBuildFixture):
     def test_fingerprint_ignores_build_times_but_not_visible_changes(self):
         fingerprint = load_script("site-fingerprint.py")
         later = self.workspace / "later"
+        # The recruiter boards roll over with the year, which is a visible change;
+        # hold the year still here and check the rollover on its own below.
+        season = patch.object(self.builder, "current_season", return_value=2026)
+        season.start()
+        self.addCleanup(season.stop)
         self.assertEqual(self.build(), 0)
         self.envelope["generated_at"] = "2026-12-31T23:59:59Z"
         self.write_roster()
@@ -410,6 +416,9 @@ class DeploymentTests(PublicationBuildFixture):
         self.assertNotEqual((self.dist / "index.html").read_bytes(), (later / "index.html").read_bytes())
         self.assertNotEqual((self.dist / "members.txt").read_bytes(), (later / "members.txt").read_bytes())
         self.assertEqual(fingerprint.fingerprint(self.dist), fingerprint.fingerprint(later))
+        with patch.object(self.builder, "current_season", return_value=2027):
+            self.assertEqual(self.build(output=later), 0)
+        self.assertNotEqual(fingerprint.fingerprint(self.dist), fingerprint.fingerprint(later))
         self.envelope["members"][0]["name"] = "Renamed Member"
         self.write_roster()
         self.assertEqual(self.build(output=later), 0)
