@@ -107,6 +107,7 @@ class PublicationBuildFixture(unittest.TestCase):
             "NEARBY_PATH": self.source / "nearby.html",
             "OUTBREAK_PATH": self.source / "outbreak.html",
             "RECRUITERS_PATH": self.source / "recruiters.html",
+            "DEGREES_PATH": self.source / "degrees.html",
         }
         for name, value in paths.items():
             setattr(self.builder, name, value)

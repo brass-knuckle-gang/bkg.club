@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Six Degrees of BKG · Brass Knuckle Gang</title>
+    <meta name="description" content="Pick any two Brass Knuckle Gang members and trace the chain of Jump Ins between them, drawn on a map.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231a0a00' stroke='%23D4AF37' stroke-width='2'/%3E%3Crect x='5' y='20' width='22' height='6' rx='2' fill='%23D4AF37'/%3E%3Crect x='5' y='16' width='22' height='5' fill='%23D4AF37'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Comic+Neue:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/bkg.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <style>
+        .dg-intro {
+            max-width: 760px; margin: 0 auto 22px; text-align: center; color: #ddd;
+            font-family: 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', cursive; font-size: 1rem; line-height: 1.5;
+        }
+        .dg-intro a, .dg-rules a { color: var(--brass-light); }
+        .dg-wrap { max-width: 1100px; margin: 0 auto; }
+        .dg-form {
+            display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: end;
+            background: linear-gradient(135deg, #161616 0%, #080808 100%);
+            border: 4px ridge var(--brass); padding: 16px; margin-bottom: 14px;
+        }
+        .dg-field { display: grid; gap: 4px; min-width: 0; }
+        .dg-field label { font-family: 'Bangers', cursive; letter-spacing: 1px; color: var(--brass-light); font-size: 1.05rem; }
+        .dg-field input {
+            width: 100%; min-width: 0; padding: 10px 12px; background: #000; color: var(--lime);
+            border: 2px solid var(--brass-dark); font-family: 'Special Elite', 'Courier New', monospace;
+            font-size: 1.1rem; text-transform: uppercase;
+        }
+        .dg-field input:focus { outline: 2px solid var(--brass-light); outline-offset: 1px; }
+        .dg-swap, .dg-go, .dg-random {
+            font-family: 'Bangers', cursive; letter-spacing: 1px; cursor: pointer; border: 2px solid var(--brass);
+            color: #fff; background: var(--blood-red); padding: 10px 14px; font-size: 1.1rem;
+        }
+        .dg-swap { background: #111; color: var(--brass-light); padding: 10px 12px; }
+        .dg-swap:hover, .dg-go:hover, .dg-random:hover { box-shadow: 0 0 15px var(--brass); }
+        .dg-buttons { grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap; }
+        .dg-go { flex: 2; min-width: 150px; }
+        .dg-random { flex: 1; min-width: 150px; background: #111; color: var(--brass-light); }
+        .dg-status { min-height: 1.4em; margin-bottom: 10px; text-align: center; font-family: 'Special Elite', monospace; font-size: 0.9rem; color: #cbb873; }
+        .dg-status.is-error { color: #ff6b6b; }
+
+        .dg-result {
+            text-align: center; border: 4px ridge var(--brass); padding: 14px 12px; margin-bottom: 14px;
+            background: linear-gradient(135deg, #1a0a00 0%, #080808 100%);
+        }
+        .dg-result.is-tight { border-color: var(--lime); box-shadow: 0 0 25px rgba(57, 255, 20, 0.25); }
+        .dg-pair { font-family: 'Special Elite', monospace; color: #cbb873; font-size: 0.95rem; overflow-wrap: anywhere; }
+        .dg-count { font-family: 'Bangers', cursive; font-size: 2.6rem; line-height: 1.1; color: var(--brass-light); text-shadow: 3px 3px 0 var(--blood-red); }
+        .dg-verdict { font-family: 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', cursive; color: #ddd; font-weight: 700; }
+        .dg-miles { font-family: 'Special Elite', monospace; font-size: 0.8rem; color: #999; margin-top: 6px; }
+
+        #dgMap { height: 480px; border: 4px ridge var(--brass); margin-bottom: 18px; background: #111; }
+        #dgMap .leaflet-tile { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.6); }
+        #dgMap .leaflet-control-attribution { background: rgba(0, 0, 0, 0.8); color: #999; }
+        #dgMap .leaflet-control-attribution a { color: var(--brass-light); }
+        .dg-leg-glow { stroke: #000; stroke-width: 7; stroke-opacity: 0.55; fill: none; }
+        .dg-leg { stroke: #FFD700; stroke-width: 3; fill: none; stroke-dasharray: 10 8; animation: dg-march 1.1s linear infinite; }
+        .dg-leg-gap { stroke: #999; stroke-dasharray: 2 8; }
+        @keyframes dg-march { to { stroke-dashoffset: -18; } }
+        @media (prefers-reduced-motion: reduce) { .dg-leg { animation: none; } }
+        .dg-pin-wrap { background: none; border: none; }
+        .dg-pin {
+            height: 30px; min-width: 30px; padding: 0 6px; box-sizing: border-box; border-radius: 15px;
+            display: flex; align-items: center; justify-content: center; white-space: nowrap;
+            background: #1a0a00; color: var(--brass-light); border: 2px solid var(--brass);
+            font-family: 'Bangers', cursive; font-size: 1rem; box-shadow: 0 0 8px #000;
+        }
+        .dg-pin-from { background: var(--hot-pink); color: #fff; border-color: #fff; }
+        .dg-pin-to { background: var(--lime); color: #000; border-color: #000; }
+        .dg-popup { font-family: 'Special Elite', monospace; font-size: 0.85rem; line-height: 1.5; }
+
+        .dg-chain-box { background: linear-gradient(135deg, #161616 0%, #080808 100%); border: 4px ridge var(--brass); padding: 16px; }
+        .dg-chain-title { font-family: 'Bangers', cursive; font-size: 1.4rem; color: var(--brass-light); letter-spacing: 1px; margin-bottom: 8px; }
+        .dg-chain { list-style: none; margin: 0; padding: 0; }
+        .dg-step { display: flex; gap: 12px; align-items: center; padding: 6px 2px; }
+        .dg-step-n {
+            flex: none; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-family: 'Bangers', cursive; font-size: 1.15rem; background: #1a0a00; color: var(--brass-light); border: 2px solid var(--brass);
+        }
+        .dg-step.is-from .dg-step-n { background: var(--hot-pink); color: #fff; border-color: #fff; }
+        .dg-step.is-to .dg-step-n { background: var(--lime); color: #000; border-color: #000; }
+        .dg-step-who { min-width: 0; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; }
+        .dg-step-call { font-family: 'Bangers', cursive; font-size: 1.25rem; color: var(--brass-light); text-decoration: none; }
+        .dg-step-call:hover { text-shadow: 0 0 10px var(--brass); }
+        .dg-step-name { font-family: 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', cursive; font-size: 0.95rem; color: #ddd; }
+        .dg-step-meta { font-family: 'Special Elite', monospace; font-size: 0.75rem; color: #8d8468; }
+        .dg-step-tag { font-family: 'Special Elite', monospace; font-size: 0.7rem; color: #000; background: var(--brass); padding: 1px 6px; }
+        .dg-link {
+            margin-left: 16px; padding: 3px 0 3px 26px; border-left: 2px dashed var(--brass-dark);
+            font-family: 'Special Elite', monospace; font-size: 0.8rem; color: #cbb873;
+        }
+        .dg-rules {
+            max-width: 760px; margin: 30px auto; padding: 14px 18px; border: 2px dashed var(--brass-dark);
+            font-family: 'Special Elite', 'Courier New', monospace; font-size: 0.85rem; line-height: 1.7; color: #cfc8b0;
+        }
+        .dg-rules strong { color: var(--brass-light); }
+        @media (max-width: 600px) {
+            .dg-form { grid-template-columns: 1fr; padding: 12px; }
+            .dg-swap { justify-self: center; }
+            #dgMap { height: 340px; }
+            .dg-count { font-size: 2.1rem; }
+            .dg-chain-box { padding: 12px 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="tiled-bg"></div>
+    <div class="grunge-overlay"></div>
+
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-area">
+                <div>
+                    <a href="index.html" class="logo-text"><span>BKG</span>.club</a>
+                    <div class="tagline">Get ur brass on the air!! ✨</div>
+                </div>
+            </div>
+            <nav class="nav-links">
+                <a href="index.html#home">HOME</a>
+                <a href="index.html#bylaws">BYLAWS</a>
+                <a href="index.html#join">JOIN</a>
+                <a href="index.html#roster">ROSTER</a>
+                <a href="index.html#map">MAP</a>
+                <a href="nearby.html">NEARBY</a>
+                <a href="tree.html">DOWNLINE</a>
+                <a href="recruiters.html">RECRUITERS</a>
+                <a href="degrees.html" class="active">6 DEGREES</a>
+                <a href="recruit.html">RECRUIT</a>
+                <a href="clubs.html">CLUBS</a>
+                <a href="safety.html">SAFETY</a>
+                <a href="outbreak.html">OUTBREAK</a>
+                <a href="badges.html">BADGES</a>
+                <a href="arcade.html">ARCADE</a>
+                <a href="memoriam.html">IN MEMORIAM</a>
+                <a href="https://programmer.bkg.club" target="_blank" rel="noopener">PROGRAMMER</a>
+                <a href="https://discord.gg/wDs5dth22k" target="_blank" rel="noopener">DISCORD</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="marquee-container">
+        <div class="marquee-text">
+            ★彡 HOW MANY JUMP INS FROM U 2 ANYBODY IN THE GANG?? 彡★ PICK 2 CALLS, FOLLOW THE BRASS!! 彡★ EVERYBODY CONNECTS!!! 彡★ 2 METER CW OR BUST!!! 彡★
+        </div>
+    </div>
+
+    <main class="main-wrapper">
+        <a href="index.html" class="back-link">⟵ BACK 2 HQ</a>
+        <h2 class="section-title">SIX DEGREES OF BKG</h2>
+        <div class="section-subtitle">🤜 Everybody in the gang connects. How far are U?? 🤜</div>
+        <div class="dg-intro">
+            Pick any two members. We follow the Jump Ins from one to the other and draw the chain on the map.
+            Six hops or less? Tight. More? <a href="recruit.html">Go jump somebody in!!</a>
+        </div>
+
+        <div class="dg-wrap">
+            <form class="dg-form" id="dgForm" autocomplete="off">
+                <div class="dg-field">
+                    <label for="dgFrom">FROM</label>
+                    <input id="dgFrom" list="dgCalls" placeholder="Callsign or BKG #" autocapitalize="characters" spellcheck="false">
+                </div>
+                <button type="button" class="dg-swap" id="dgSwap" aria-label="Swap the two members">⇄</button>
+                <div class="dg-field">
+                    <label for="dgTo">TO</label>
+                    <input id="dgTo" list="dgCalls" placeholder="Callsign or BKG #" autocapitalize="characters" spellcheck="false">
+                </div>
+                <div class="dg-buttons">
+                    <button type="submit" class="dg-go">TRACE THE CHAIN 🤜</button>
+                    <button type="button" class="dg-random" id="dgRandom">🎲 RANDOM PAIR</button>
+                </div>
+                <datalist id="dgCalls"></datalist>
+            </form>
+            <div class="dg-status" id="dgStatus" role="status"></div>
+
+            <div class="dg-result" id="dgResult" hidden>
+                <div class="dg-pair" id="dgPair"></div>
+                <div class="dg-count" id="dgCount"></div>
+                <div class="dg-verdict" id="dgVerdict"></div>
+                <div class="dg-miles" id="dgMiles"></div>
+            </div>
+
+            <div id="dgMap"></div>
+
+            <div class="dg-chain-box">
+                <div class="dg-chain-title">THE CHAIN</div>
+                <ol class="dg-chain" id="dgChain">
+                    <li class="dg-link">Pick two members up top and the chain shows up here.</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="dg-rules">
+            <strong>HOW IT WORKS:</strong><br>
+            ▸ Every Jump In is a link: the member who got jumped in and the member who did it.<br>
+            ▸ One degree = one Jump In. We show the shortest chain between the two calls.<br>
+            ▸ ▲ means "jumped in by". ▼ means "jumped in". The chain climbs to where the two lines meet, then comes back down.<br>
+            ▸ Lines run QTH to QTH. The QSO may have happened somewhere else.<br>
+            ▸ Want the whole family? See the <a href="tree.html">downline</a>.
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-text">© 2024 BRASS KNUCKLE GANG | All Rights Reserved | 73 de BKG 🤜</div>
+        <div class="footer-links">
+            <a href="clubs.html">CLUBS</a>
+            <a href="index.html#roster">ROSTER</a>
+            <a href="https://discord.gg/wDs5dth22k" target="_blank" rel="noopener">DISCORD</a>
+            <a href="index.html#home">TOP</a>
+        </div>
+    </footer>
+    <!-- Member data is built from the roster by scripts/build-roster.py. Do not edit between the markers. -->
+    <script id="bkg-degrees-data" type="application/json"><!-- DEGREES_DATA:START -->[]<!-- DEGREES_DATA:END --></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="assets/degrees-core.js"></script>
+    <script src="assets/degrees.js"></script>
+</body>
+</html>

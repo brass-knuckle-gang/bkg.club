@@ -8,7 +8,8 @@ Ham2K PoLo callsign notes file (auto-generated, not manually edited).
 
 tree.html, nearby.html and outbreak.html each get a JSON payload injected
 between their own START/END markers (downline, geo, and outbreak data).
-recruiters.html gets its yearly and all-time boards the same way.
+recruiters.html gets its yearly and all-time boards the same way, and
+degrees.html gets the member chain data.
 """
 
 import argparse
@@ -32,6 +33,7 @@ TREE_PATH = REPO_ROOT / "tree.html"
 NEARBY_PATH = REPO_ROOT / "nearby.html"
 OUTBREAK_PATH = REPO_ROOT / "outbreak.html"
 RECRUITERS_PATH = REPO_ROOT / "recruiters.html"
+DEGREES_PATH = REPO_ROOT / "degrees.html"
 NEW_BADGE_LIMIT = 3  # last N members get the "NEW!!" badge
 
 # Silent keys: callsign -> badge label. Website display only (approved by the
@@ -603,7 +605,7 @@ def parse_join_date(raw: str) -> str | None:
     return None
 
 
-def render_outbreak_data(members: list[dict]) -> str:
+def render_outbreak_data(members: list[dict], *, report: bool = True) -> str:
     """Build the JSON outbreak data consumed by outbreak.html (#bkg-outbreak-data):
 
     [{"call", "name", "num", "date", "state", "dx", "flag", "sponsor", "lat", "lon"}, ...]
@@ -622,7 +624,7 @@ def render_outbreak_data(members: list[dict]) -> str:
         date = parse_join_date(member.get("join_date", ""))
         if date:
             dated += 1
-        elif member.get("join_date"):
+        elif member.get("join_date") and report:
             print(
                 f"  Unreadable join date for {member['callsign']}: {member['join_date']!r}",
                 file=sys.stderr,
@@ -647,8 +649,9 @@ def render_outbreak_data(members: list[dict]) -> str:
             entry["lat"], entry["lon"] = latlon
             located += 1
         entries.append(entry)
-    print(f"  Join dates parsed for {dated}/{len(entries)} members", file=sys.stderr)
-    print(f"  Outbreak coords for {located}/{len(entries)} members", file=sys.stderr)
+    if report:
+        print(f"  Join dates parsed for {dated}/{len(entries)} members", file=sys.stderr)
+        print(f"  Outbreak coords for {located}/{len(entries)} members", file=sys.stderr)
     return embedded_json(entries)
 
 
@@ -662,6 +665,22 @@ def update_outbreak(members: list[dict], output_dir: Path) -> None:
         render_outbreak_data(members),
     )
     (output_dir / "outbreak.html").write_text(html, encoding="utf-8")
+
+
+def update_degrees(members: list[dict], output_dir: Path) -> None:
+    """Inject the member chain data into the Six Degrees page.
+
+    Same entries as outbreak.html: who sponsored whom, the Jump In date and
+    the published map spot. The page finds and draws the chains itself.
+    """
+    html = DEGREES_PATH.read_text(encoding="utf-8")
+    html = replace_between(
+        html,
+        "<!-- DEGREES_DATA:START -->",
+        "<!-- DEGREES_DATA:END -->",
+        render_outbreak_data(members, report=False),
+    )
+    (output_dir / "degrees.html").write_text(html, encoding="utf-8")
 
 
 RECRUITER_MEDALS = ("🥇", "🥈", "🥉")
@@ -918,6 +937,9 @@ def build(output_dir: Path, *, roster_json: Path | None = None,
 
     update_recruiters(members, output_dir)
     print(f"Updated {RECRUITERS_PATH.name}")
+
+    update_degrees(members, output_dir)
+    print(f"Updated {DEGREES_PATH.name}")
 
     (output_dir / "members.txt").write_text(render_members_txt(members), encoding="utf-8")
     print("Wrote members.txt")
